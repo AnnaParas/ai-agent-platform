@@ -1,0 +1,135 @@
+@use 'typography' as type;
+
+// Keep in sync with DRAWER_MEDIA_QUERY in app.ts.
+$drawer-breakpoint: 899px;
+
+:host {
+  display: block;
+  height: 100%;
+}
+
+.skip-link {
+  position: fixed;
+  top: var(--space-8);
+  left: var(--space-8);
+  z-index: 100;
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-8);
+  background: var(--color-action-primary);
+  color: var(--color-action-on-primary);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+
+  &:focus-visible {
+    transform: none;
+  }
+}
+
+.shell {
+  display: grid;
+  grid-template-columns: var(--layout-sidebar-width) minmax(0, 1fr);
+  height: 100%;
+}
+
+.shell__content {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.shell__main {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.shell__backdrop,
+.topbar {
+  display: none;
+}
+
+@media (max-width: $drawer-breakpoint) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .shell__sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 20;
+    width: min(var(--layout-sidebar-width), 85vw);
+    visibility: hidden;
+    transform: translateX(-100%);
+    transition:
+      transform var(--motion-duration-base) var(--motion-easing),
+      visibility 0s linear var(--motion-duration-base);
+  }
+
+  .shell__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: block;
+    padding: 0;
+    border: 0;
+    background: rgb(0 0 0 / 60%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--motion-duration-base) var(--motion-easing);
+  }
+
+  .shell--menu-open {
+    .shell__sidebar {
+      visibility: visible;
+      transform: none;
+      transition: transform var(--motion-duration-base) var(--motion-easing);
+    }
+
+    .shell__backdrop {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+    padding: var(--space-12) var(--space-16);
+    background: var(--color-canvas-surface);
+    border-bottom: 1px solid var(--color-border-default);
+
+    &__menu {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border: 1px solid var(--color-border-default);
+      border-radius: var(--radius-8);
+      background: transparent;
+      color: var(--color-text-primary);
+    }
+
+    &__brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-8);
+    }
+
+    &__wordmark {
+      height: 20px;
+      width: auto;
+    }
+
+    &__product {
+      @include type.h3;
+    }
+  }
+}

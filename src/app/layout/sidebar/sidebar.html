@@ -1,0 +1,47 @@
+<a class="brand" routerLink="/" (click)="navigated.emit()">
+  <img
+    class="brand__wordmark"
+    src="brand/deloitte-wordmark-on-dark.svg"
+    alt="Deloitte"
+    width="109"
+    height="20"
+  />
+  <span class="brand__product">AI</span>
+</a>
+
+<button type="button" class="new-conversation" (click)="newConversation.emit()">
+  <span class="icon icon--20 icon--plus" aria-hidden="true"></span>
+  New Conversation
+</button>
+
+<nav class="sidebar__nav" aria-label="Workspace">
+  <section class="recent" aria-labelledby="recent-heading">
+    <h2 id="recent-heading" class="recent__heading">Recent Conversations</h2>
+    <p class="recent__empty">No conversations yet</p>
+  </section>
+
+  <hr class="divider" />
+
+  <a
+    class="nav-item"
+    routerLink="/skills"
+    routerLinkActive="nav-item--active"
+    ariaCurrentWhenActive="page"
+    (click)="navigated.emit()"
+  >
+    <span class="icon icon--20 icon--skills" aria-hidden="true"></span>
+    <span class="nav-item__label">Agent Skills</span>
+    <span class="icon icon--chevron" aria-hidden="true"></span>
+  </a>
+</nav>
+
+<div class="account">
+  <hr class="divider" />
+  <div class="profile">
+    <span class="profile__avatar" aria-hidden="true">MP</span>
+    <span class="profile__details">
+      <span class="profile__name">Maya Patel</span>
+      <span class="profile__team">Enterprise Operations</span>
+    </span>
+  </div>
+</div>

@@ -1,0 +1,80 @@
+// Design tokens, mirrored 1:1 from the Figma variables in
+// "Deloitte AI Agent Platform · Design system". Components consume the CSS
+// custom properties only, never raw hex values.
+:root {
+  color-scheme: dark;
+
+  // Canvas
+  --color-canvas-background: #000000;
+  --color-canvas-surface: #111610;
+  --color-canvas-subtle: #202b1d;
+  --color-canvas-disabled: #171e15;
+
+  // Text
+  --color-text-primary: #d0d0ce;
+  --color-text-secondary: #a8b0a5;
+
+  // Borders
+  --color-border-default: #2a3c25;
+  --color-border-control: #57764c;
+
+  // Actions
+  // The Figma variable Action/Primary is #26890c, but every screen uses #0076a8.
+  // White text on #26890c is ~4.4:1 (fails WCAG AA); on #0076a8 it is ~5:1.
+  --color-action-primary: #0076a8;
+  --color-action-primary-hover: #00658f;
+  --color-action-on-primary: #ffffff;
+  --color-action-tint: #142c11;
+  --color-action-tint-text: #a7d688;
+
+  // Status
+  --color-status-success: #86bc25;
+  --color-status-success-text: #a6d487;
+  --color-status-success-surface: #173219;
+  --color-status-warning-text: #bfd6a6;
+  --color-status-warning-surface: #27351b;
+  --color-status-error: #ff8187;
+  --color-status-error-text: #ff8187;
+  --color-status-error-surface: #331c21;
+
+  // Brand
+  --color-brand-green: #86bc25;
+  --color-brand-wordmark: #ffffff;
+
+  // Focus
+  --color-focus-ring: var(--color-action-tint-text);
+
+  // Spacing (4px grid)
+  --space-0: 0;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+
+  // Radius
+  --radius-8: 8px;
+  --radius-12: 12px;
+  --radius-16: 16px;
+  --radius-full: 999px;
+
+  // Typography
+  --font-family-base: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  // Layout
+  --layout-sidebar-width: 260px;
+
+  // Motion
+  --motion-duration-fast: 150ms;
+  --motion-duration-base: 220ms;
+  --motion-easing: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-duration-fast: 0ms;
+    --motion-duration-base: 0ms;
+  }
+}

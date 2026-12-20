@@ -1,0 +1,30 @@
+// Figma icons are drawn with CSS masks so they take `currentColor`
+// and follow hover/active text colours without editing the SVG files.
+.icon {
+  display: inline-block;
+  flex-shrink: 0;
+  width: var(--icon-size, 16px);
+  height: var(--icon-size, 16px);
+  background-color: currentColor;
+  mask: var(--icon-url) center / contain no-repeat;
+}
+
+.icon--20 {
+  --icon-size: 20px;
+}
+
+.icon--plus {
+  --icon-url: url('/icons/plus.svg');
+}
+
+.icon--chat {
+  --icon-url: url('/icons/chat.svg');
+}
+
+.icon--skills {
+  --icon-url: url('/icons/skills.svg');
+}
+
+.icon--chevron {
+  --icon-url: url('/icons/chevron.svg');
+}

@@ -1,17 +1,83 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-import { App } from './app';
+import type { ComponentFixture } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
 
-describe('App', () => {
+import { App } from './app';
+import { routes } from './app.routes';
+
+function stubMatchMedia(): void {
+  window.matchMedia = vi.fn().mockReturnValue({
+    matches: false,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  });
+}
+
+describe('App shell', () => {
+  let fixture: ComponentFixture<App>;
+  let element: HTMLElement;
+
   beforeEach(async () => {
+    stubMatchMedia();
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter([])],
+      providers: [provideRouter(routes)],
     }).compileComponents();
+
+    fixture = TestBed.createComponent(App);
+    element = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
   });
 
-  it('creates the app shell', () => {
-    const fixture = TestBed.createComponent(App);
-    expect(fixture.componentInstance).toBeTruthy();
+  const query = <T extends HTMLElement>(selector: string): T => {
+    const found = element.querySelector<T>(selector);
+    if (!found) {
+      throw new Error(`Element not found: ${selector}`);
+    }
+    return found;
+  };
+
+  it('renders a main landmark and a skip link that focuses it', () => {
+    const main = query<HTMLElement>('main#main-content');
+
+    query<HTMLAnchorElement>('.skip-link').click();
+
+    expect(document.activeElement).toBe(main);
+  });
+
+  it('opens the navigation drawer and makes the page content inert', async () => {
+    const menuButton = query<HTMLButtonElement>('.topbar__menu');
+    expect(menuButton.getAttribute('aria-expanded')).toBe('false');
+
+    menuButton.click();
+    await fixture.whenStable();
+
+    expect(menuButton.getAttribute('aria-expanded')).toBe('true');
+    expect(query<HTMLElement>('.shell__content').inert).toBe(true);
+  });
+
+  it('closes the drawer on Escape and returns focus to the menu button', async () => {
+    // jsdom does not apply media queries, so show the mobile top bar manually;
+    // hidden elements cannot receive focus.
+    query<HTMLElement>('.topbar').style.display = 'flex';
+    const menuButton = query<HTMLButtonElement>('.topbar__menu');
+    menuButton.click();
+    await fixture.whenStable();
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await fixture.whenStable();
+
+    expect(menuButton.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(menuButton);
+  });
+
+  it('marks the Agent Skills link as the current page on /skills', async () => {
+    const skillsLink = query<HTMLAnchorElement>('a[href="/skills"]');
+    expect(skillsLink.hasAttribute('aria-current')).toBe(false);
+
+    await TestBed.inject(Router).navigateByUrl('/skills');
+    await fixture.whenStable();
+
+    expect(skillsLink.getAttribute('aria-current')).toBe('page');
   });
 });

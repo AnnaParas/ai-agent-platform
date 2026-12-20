@@ -1,0 +1,57 @@
+// Text styles from the Figma "AAP /" type scale.
+// Usage in a component: `@use 'typography' as type;` then `@include type.body;`
+
+@mixin _text($size, $line-height, $weight, $letter-spacing: 0) {
+  font-size: $size;
+  line-height: $line-height;
+  font-weight: $weight;
+  letter-spacing: $letter-spacing;
+}
+
+@mixin page-title {
+  @include _text(40px, 48px, 700, -0.03em);
+}
+
+@mixin display {
+  @include _text(32px, 40px, 600);
+}
+
+@mixin h1 {
+  @include _text(28px, 36px, 600);
+}
+
+@mixin h2 {
+  @include _text(20px, 28px, 600);
+}
+
+@mixin product-heading {
+  @include _text(18px, 26px, 600, -0.01em);
+}
+
+@mixin h3 {
+  @include _text(16px, 24px, 600);
+}
+
+@mixin lead {
+  @include _text(18px, 26px, 400);
+}
+
+@mixin reading-body {
+  @include _text(16px, 24px, 400);
+}
+
+@mixin body {
+  @include _text(14px, 20px, 400);
+}
+
+@mixin label {
+  @include _text(14px, 20px, 600);
+}
+
+@mixin small-label {
+  @include _text(12px, 16px, 600);
+}
+
+@mixin caption {
+  @include _text(12px, 16px, 400);
+}
