@@ -67,6 +67,11 @@ export interface Conversation {
 /** What the client sends to the (mock) completion endpoint. */
 export interface ChatRequest {
   readonly conversationId: string;
+  /**
+   * Client-generated ID for the assistant reply. The server echoes it in every
+   * chunk, so a stream can be matched to the message it fills.
+   */
+  readonly responseId: string;
   readonly prompt: string;
   /** IDs of the skills enabled for this request. */
   readonly skillIds: readonly string[];
