@@ -4,7 +4,7 @@
 
 An Angular 22 single-page app for an enterprise AI agent. It has two screens: a **chat** that streams the agent's replies, and **Agent Skills**, where users configure the skills the agent may use.
 
-- **Design:** [Figma file](https://www.figma.com/design/NqVJwa6VgBd0KtzZToLcLZ/Deloitte---AI-Agent-Platform?node-id=1-2)
+- **Design:** [Figma file](https://www.figma.com/design/yp58OBiIgU2OSdgGY3Pws6/AI-Agent-Platform?node-id=1-2)
 - **Stack:** Angular 22 (standalone, zoneless, signals), NgRx SignalStore, RxJS, typed reactive forms, SCSS, Jest, ESLint, Prettier, Docker with nginx, and GitHub Actions.
 
 ## Contents
