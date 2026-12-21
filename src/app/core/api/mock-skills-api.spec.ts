@@ -2,7 +2,8 @@ import { firstValueFrom } from 'rxjs';
 import type { Observable } from 'rxjs';
 
 import { SKILL_DRAFT } from '../../../testing/skill-fixtures';
-import { MOCK_LATENCY_MS, MockSkillsApi } from './mock-skills-api';
+import { SKILL_LIMITS } from '../models/skill.models';
+import { COLLEAGUE_NOTE, MOCK_LATENCY_MS, MockSkillsApi } from './mock-skills-api';
 import type { SkillsApiError } from './skills-api';
 
 describe('MockSkillsApi', () => {
@@ -99,6 +100,39 @@ describe('MockSkillsApi', () => {
 
       expect(error.code).toBe('conflict');
       expect(error.current?.description).toContain('Updated by a colleague');
+    });
+
+    it('adds the colleague note only once, however many conflicts happen', async () => {
+      api.simulatedFailure.set('conflict');
+
+      const first = await settleError(api.update('skill-code-assistant', { enabled: false }, 1));
+      const second = await settleError(
+        api.update('skill-code-assistant', { enabled: false }, first.current?.version ?? 0),
+      );
+
+      expect(second.current?.version).toBe(3);
+      expect(second.current?.description.split(COLLEAGUE_NOTE)).toHaveLength(2);
+      expect(second.current?.description.endsWith(COLLEAGUE_NOTE)).toBe(true);
+    });
+
+    it('keeps the noted description within the length limit', async () => {
+      api.simulatedFailure.set('none');
+      const [skill] = await settle(api.list());
+      await settle(
+        api.update(
+          'skill-code-assistant',
+          { description: 'x'.repeat(SKILL_LIMITS.descriptionMaxLength) },
+          skill?.version ?? 0,
+        ),
+      );
+      api.simulatedFailure.set('conflict');
+
+      const error = await settleError(api.update('skill-code-assistant', { enabled: false }, 2));
+
+      expect(error.current?.description.length).toBeLessThanOrEqual(
+        SKILL_LIMITS.descriptionMaxLength,
+      );
+      expect(error.current?.description.endsWith(COLLEAGUE_NOTE)).toBe(true);
     });
   });
 });

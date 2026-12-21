@@ -2,6 +2,7 @@ import { Injectable, signal } from '@angular/core';
 import { defer, delay, dematerialize, materialize, of, throwError } from 'rxjs';
 import type { Observable } from 'rxjs';
 
+import { SKILL_LIMITS } from '../models/skill.models';
 import type { AgentSkill, SkillChanges, SkillDraft } from '../models/skill.models';
 import { SkillsApi, SkillsApiError } from './skills-api';
 
@@ -173,7 +174,7 @@ export class MockSkillsApi extends SkillsApi {
         if (skill) {
           this.db.set(skill.id, {
             ...skill,
-            description: `${skill.description} (Updated by a colleague.)`,
+            description: withColleagueNote(skill.description),
             version: skill.version + 1,
             updatedAt: Date.now(),
           });
@@ -183,6 +184,23 @@ export class MockSkillsApi extends SkillsApi {
         return;
     }
   }
+}
+
+/** Marks the description the simulated colleague changed. */
+export const COLLEAGUE_NOTE = '(Updated by a colleague.)';
+
+/**
+ * Adds the colleague's note once, however many conflicts are simulated,
+ * and keeps the result within the description limit so the form accepts it.
+ */
+function withColleagueNote(description: string): string {
+  if (description.endsWith(COLLEAGUE_NOTE)) {
+    return description;
+  }
+  const room = SKILL_LIMITS.descriptionMaxLength - COLLEAGUE_NOTE.length - 1;
+  const base =
+    description.length > room ? `${description.slice(0, room - 1).trimEnd()}…` : description;
+  return `${base} ${COLLEAGUE_NOTE}`;
 }
 
 function copy<T>(value: T): T {
