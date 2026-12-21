@@ -1,0 +1,122 @@
+@use 'typography' as type;
+
+// Form fields from the Figma "Text input" component.
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+
+  &__label {
+    @include type.small-label;
+    color: var(--color-text-primary);
+  }
+
+  &__optional {
+    @include type.caption;
+    color: var(--color-text-secondary);
+  }
+
+  &__hint,
+  &__count {
+    @include type.caption;
+    color: var(--color-text-secondary);
+  }
+
+  &__count {
+    align-self: flex-end;
+  }
+
+  &__error {
+    @include type.caption;
+    display: flex;
+    gap: var(--space-4);
+    align-items: center;
+    color: var(--color-status-error-text);
+  }
+}
+
+.control {
+  @include type.body;
+  width: 100%;
+  min-height: 40px;
+  padding: var(--space-8) var(--space-12);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-8);
+  background: var(--color-canvas-surface);
+  color: var(--color-text-primary);
+
+  &::placeholder {
+    color: var(--color-text-secondary);
+    opacity: 1;
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--color-status-error);
+  }
+
+  // Textareas grow with their content, from a sensible minimum.
+  &--multiline {
+    min-height: 88px;
+    resize: vertical;
+    field-sizing: content;
+  }
+}
+
+// Native select with the Figma chevron drawn over it.
+.select {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  .control {
+    appearance: none;
+    padding-right: var(--space-32);
+    cursor: pointer;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    right: var(--space-12);
+    width: 16px;
+    height: 16px;
+    background-color: var(--color-text-primary);
+    mask: url('/icons/chevron-down.svg') center / contain no-repeat;
+    pointer-events: none;
+  }
+}
+
+// Input with a leading icon (search, filter).
+.input-with-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  > .icon {
+    position: absolute;
+    left: var(--space-12);
+    color: var(--color-text-secondary);
+    pointer-events: none;
+  }
+
+  .control {
+    padding-left: 36px;
+  }
+}
+
+.checkbox {
+  @include type.body;
+  display: flex;
+  gap: var(--space-8);
+  align-items: flex-start;
+  color: var(--color-text-primary);
+  cursor: pointer;
+
+  input {
+    width: 16px;
+    height: 16px;
+    margin: 2px 0 0;
+    accent-color: var(--color-switch-on);
+  }
+}

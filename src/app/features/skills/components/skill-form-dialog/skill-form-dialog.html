@@ -1,0 +1,187 @@
+<dialog
+  #dialog
+  class="dialog"
+  aria-labelledby="skill-form-title"
+  aria-describedby="skill-form-subtitle"
+  (cancel)="requestClose($event)"
+  (close)="closed.emit()"
+>
+  <button
+    type="button"
+    class="icon-button icon-button--ghost dialog__close"
+    aria-label="Close"
+    (click)="requestClose()"
+  >
+    <span class="icon icon--close" aria-hidden="true"></span>
+  </button>
+
+  <header class="dialog__header">
+    <h2 id="skill-form-title" class="dialog__title">
+      {{ isEdit() ? 'Edit Skill' : 'Create Skill' }}
+    </h2>
+    <p id="skill-form-subtitle" class="dialog__subtitle">
+      {{ isEdit() ? 'Change how the agent uses this skill' : 'Define a reusable capability' }}
+    </p>
+  </header>
+
+  <form class="form" novalidate [formGroup]="form" (ngSubmit)="submit()">
+    <p class="form__note">All fields are required unless marked optional.</p>
+
+    <div class="field">
+      <label class="field__label" for="skill-name">Skill name</label>
+      <input
+        id="skill-name"
+        class="control"
+        formControlName="name"
+        autocomplete="off"
+        placeholder="Enter a name…"
+        [attr.aria-invalid]="showError(form.controls.name)"
+        [attr.aria-describedby]="showError(form.controls.name) ? 'skill-name-error' : null"
+      />
+      @if (showError(form.controls.name)) {
+        <p id="skill-name-error" class="field__error">{{ nameError() }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="skill-category">Category</label>
+      <div class="select">
+        <select
+          id="skill-category"
+          class="control"
+          formControlName="category"
+          [attr.aria-invalid]="showError(form.controls.category)"
+          [attr.aria-describedby]="
+            showError(form.controls.category) ? 'skill-category-error' : null
+          "
+        >
+          <option value="" disabled>Choose a category…</option>
+          @for (category of categories; track category) {
+            <option [value]="category">{{ category }}</option>
+          }
+        </select>
+      </div>
+      @if (showError(form.controls.category)) {
+        <p id="skill-category-error" class="field__error">Choose a category.</p>
+      }
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="skill-description">Description</label>
+      <textarea
+        id="skill-description"
+        class="control control--multiline"
+        formControlName="description"
+        placeholder="Enter a description…"
+        [attr.aria-invalid]="showError(form.controls.description)"
+        [attr.aria-describedby]="
+          (showError(form.controls.description) ? 'skill-description-error ' : '') +
+          'skill-description-count'
+        "
+      ></textarea>
+      <div class="field__meta">
+        @if (showError(form.controls.description)) {
+          <p id="skill-description-error" class="field__error">{{ descriptionError() }}</p>
+        }
+        <p id="skill-description-count" class="field__count">
+          {{ form.controls.description.value.length }} / {{ limits.descriptionMaxLength }}
+          <span class="visually-hidden">characters</span>
+        </p>
+      </div>
+    </div>
+
+    <fieldset class="instructions" formArrayName="instructions">
+      <legend class="field__label">Instructions</legend>
+      <p class="field__hint" id="instructions-hint">
+        Steps the agent follows when this skill is active, in order. Up to
+        {{ limits.maxInstructions }}.
+      </p>
+
+      <ol class="instructions__list">
+        @for (control of instructions; track control; let i = $index) {
+          <li class="field instruction">
+            <label class="field__label" [for]="'instruction-' + i">Instruction {{ i + 1 }}</label>
+            <div class="instruction__row">
+              <textarea
+                class="control control--multiline instruction__input"
+                rows="2"
+                [id]="'instruction-' + i"
+                [formControlName]="i"
+                [attr.aria-invalid]="showError(control)"
+                [attr.aria-describedby]="showError(control) ? 'instruction-' + i + '-error' : null"
+              ></textarea>
+              @if (instructionCount() > limits.minInstructions) {
+                <button
+                  type="button"
+                  class="icon-button icon-button--ghost"
+                  [attr.aria-label]="'Remove instruction ' + (i + 1)"
+                  (click)="removeInstruction(i)"
+                >
+                  <span class="icon icon--delete" aria-hidden="true"></span>
+                </button>
+              }
+            </div>
+            @if (showError(control)) {
+              <p class="field__error" [id]="'instruction-' + i + '-error'">
+                {{ instructionError(control) }}
+              </p>
+            }
+          </li>
+        }
+      </ol>
+
+      <button
+        type="button"
+        class="button button--secondary instructions__add"
+        aria-describedby="instructions-hint"
+        [attr.aria-disabled]="atInstructionLimit() || null"
+        (click)="addInstruction()"
+      >
+        <span class="icon icon--plus" aria-hidden="true"></span>
+        Add instruction
+      </button>
+    </fieldset>
+
+    <fieldset class="settings" formGroupName="settings">
+      <legend class="field__label">Behaviour</legend>
+
+      <div class="field">
+        <label class="field__label" for="skill-format">Response format</label>
+        <div class="select">
+          <select id="skill-format" class="control" formControlName="responseFormat">
+            @for (format of responseFormats; track format) {
+              <option [value]="format">{{ formatLabels[format] }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <label class="checkbox">
+        <input type="checkbox" formControlName="requiresConfirmation" />
+        Ask before running automated tasks, such as sending a report
+      </label>
+    </fieldset>
+
+    <footer class="dialog__footer">
+      @if (confirmingDiscard()) {
+        <p class="discard" role="alert">Discard your changes?</p>
+        <button
+          id="keep-editing"
+          type="button"
+          class="button button--secondary"
+          (click)="keepEditing()"
+        >
+          Keep editing
+        </button>
+        <button type="button" class="button button--danger" (click)="close()">Discard</button>
+      } @else {
+        <button type="button" class="button button--secondary" (click)="requestClose()">
+          Cancel
+        </button>
+        <button type="submit" class="button button--primary">
+          {{ isEdit() ? 'Save changes' : 'Create Skill' }}
+        </button>
+      }
+    </footer>
+  </form>
+</dialog>

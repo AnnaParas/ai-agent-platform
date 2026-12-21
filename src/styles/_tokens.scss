@@ -37,6 +37,9 @@
   --color-status-error-text: #ff8187;
   --color-status-error-surface: #331c21;
 
+  // Controls
+  --color-switch-on: #26890c; // Figma switch track; 3:1+ against surfaces (WCAG 1.4.11)
+
   // Brand
   --color-brand-green: #86bc25;
   --color-brand-wordmark: #ffffff;
@@ -52,7 +55,10 @@
   --space-16: 16px;
   --space-20: 20px;
   --space-24: 24px;
+  --space-28: 28px;
   --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
 
   // Radius
   --radius-8: 8px;

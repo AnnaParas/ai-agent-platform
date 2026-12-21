@@ -1,0 +1,151 @@
+<header class="topbar">
+  <nav aria-label="Breadcrumb">
+    <ol class="breadcrumb">
+      <li>Workspace</li>
+      <li aria-current="page">
+        <span class="icon icon--chevron" aria-hidden="true"></span>
+        Agent Skills
+      </li>
+    </ol>
+  </nav>
+</header>
+
+<div class="content">
+  <div class="column">
+    <div class="heading">
+      <div class="heading__text">
+        <h1 class="heading__title">Agent Skills</h1>
+        <p class="heading__lead">
+          Customize your AI agent with reusable capabilities and instructions.
+        </p>
+      </div>
+      <button type="button" class="button button--primary" (click)="formTarget.set('new')">
+        Create Skill
+      </button>
+    </div>
+
+    <search class="filters">
+      <div class="input-with-icon filters__search">
+        <span class="icon icon--search" aria-hidden="true"></span>
+        <label class="visually-hidden" for="skill-search">Search skills</label>
+        <input
+          id="skill-search"
+          class="control"
+          type="search"
+          placeholder="Search skills..."
+          autocomplete="off"
+          [value]="store.filter().query"
+          (input)="onSearch($event)"
+        />
+      </div>
+      <div class="input-with-icon select filters__category">
+        <span class="icon icon--filter" aria-hidden="true"></span>
+        <label class="visually-hidden" for="skill-category-filter">Category</label>
+        <select
+          id="skill-category-filter"
+          class="control"
+          [value]="store.filter().category"
+          (change)="onCategory($event)"
+        >
+          <option value="All">All categories</option>
+          @for (category of categories; track category) {
+            <option [value]="category">{{ category }}</option>
+          }
+        </select>
+      </div>
+    </search>
+
+    <section class="collection" aria-labelledby="skills-heading">
+      <div class="collection__summary">
+        <h2 #listHeading id="skills-heading" class="collection__title" tabindex="-1">
+          Configured skills
+        </h2>
+        <p class="collection__count" aria-live="polite">{{ summary() }}</p>
+      </div>
+
+      @switch (store.loadStatus()) {
+        @case ('loading') {
+          <p class="state" role="status">Loading skills…</p>
+        }
+        @case ('error') {
+          <div class="state">
+            <p>Your skills could not be loaded.</p>
+            <button type="button" class="button button--secondary" (click)="store.load()">
+              Try again
+            </button>
+          </div>
+        }
+        @default {
+          @if (store.visibleSkills().length > 0) {
+            <ul class="grid">
+              @for (skill of store.visibleSkills(); track skill.id) {
+                <li>
+                  <app-skill-card
+                    [skill]="skill"
+                    [saving]="store.pendingIds().has(skill.id)"
+                    [isDraft]="isDraftId(skill.id)"
+                    (enabledChange)="store.setEnabled(skill.id, $event)"
+                    (edit)="formTarget.set(skill)"
+                    (remove)="deleteTarget.set(skill)"
+                  />
+                </li>
+              }
+            </ul>
+          } @else if (store.isFiltered()) {
+            <div class="state">
+              <p>No skills match your search.</p>
+              <button type="button" class="button button--secondary" (click)="store.clearFilter()">
+                Clear filters
+              </button>
+            </div>
+          } @else {
+            <div class="state">
+              <p>No skills yet. Create one to teach the agent a new capability.</p>
+            </div>
+          }
+        }
+      }
+    </section>
+
+    @if (mockApi; as api) {
+      <fieldset class="demo">
+        <legend class="demo__title">Demo: server responses</legend>
+        <p class="demo__hint">
+          Make the mock server fail every save, to see changes roll back to the server's copy.
+        </p>
+        <div class="demo__options">
+          @for (option of simulations; track option.value) {
+            <label class="checkbox">
+              <input
+                type="radio"
+                name="simulated-failure"
+                [value]="option.value"
+                [checked]="api.simulatedFailure() === option.value"
+                (change)="simulate(option.value)"
+              />
+              {{ option.label }}
+            </label>
+          }
+        </div>
+      </fieldset>
+    }
+  </div>
+</div>
+
+@if (formTarget() !== null) {
+  <app-skill-form-dialog
+    [skill]="editingSkill()"
+    [takenNames]="takenNames()"
+    (saved)="save($event)"
+    (closed)="formTarget.set(null)"
+  />
+}
+
+@if (deleteTarget(); as skill) {
+  <app-confirm-dialog
+    [heading]="'Delete “' + skill.name + '”?'"
+    message="The agent will stop using this skill. This cannot be undone."
+    confirmLabel="Delete skill"
+    (decided)="onDeleteDecided($event)"
+  />
+}

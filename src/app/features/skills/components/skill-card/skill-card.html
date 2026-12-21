@@ -1,0 +1,55 @@
+@let item = skill();
+
+<div class="identity">
+  <span class="identity__icon" aria-hidden="true">
+    <span class="icon icon--20" [class]="iconClass()"></span>
+  </span>
+  <div class="identity__text">
+    <h3 class="identity__name" [id]="nameId()">{{ item.name }}</h3>
+    <p class="identity__category">{{ item.category }}</p>
+  </div>
+  @if (saving()) {
+    <span class="saving">Saving…</span>
+  }
+</div>
+
+<p class="description">{{ item.description }}</p>
+
+<div class="footer">
+  <!-- Named by the skill and the visible state, e.g. "Code Assistant Enabled". -->
+  <button
+    type="button"
+    role="switch"
+    class="switch"
+    [attr.aria-checked]="item.enabled"
+    [attr.aria-labelledby]="nameId() + ' ' + nameId() + '-state'"
+    [attr.aria-disabled]="isDraft() || null"
+    (click)="toggle()"
+  >
+    <span class="switch__track" aria-hidden="true"></span>
+    <span class="switch__label" [id]="nameId() + '-state'">
+      {{ item.enabled ? 'Enabled' : 'Disabled' }}
+    </span>
+  </button>
+
+  <div class="actions">
+    <button
+      type="button"
+      class="button button--text"
+      [attr.aria-disabled]="isDraft() || null"
+      (click)="requestEdit()"
+    >
+      <span class="icon icon--edit" aria-hidden="true"></span>
+      Edit<span class="visually-hidden"> {{ item.name }}</span>
+    </button>
+    <button
+      type="button"
+      class="button button--text button--text-danger"
+      [attr.aria-disabled]="isDraft() || null"
+      (click)="requestRemove()"
+    >
+      <span class="icon icon--delete" aria-hidden="true"></span>
+      Delete<span class="visually-hidden"> {{ item.name }}</span>
+    </button>
+  </div>
+</div>

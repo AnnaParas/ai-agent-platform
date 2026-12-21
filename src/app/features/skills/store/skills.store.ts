@@ -32,7 +32,12 @@ import {
 import type { Observable } from 'rxjs';
 
 import { SkillsApi, SkillsApiError } from '../../../core/api/skills-api';
-import type { AgentSkill, SkillChanges, SkillDraft } from '../../../core/models/skill.models';
+import type {
+  AgentSkill,
+  SkillCategoryFilter,
+  SkillChanges,
+  SkillDraft,
+} from '../../../core/models/skill.models';
 import { ToastStore } from '../../../core/notifications/toast.store';
 
 const skillConfig = entityConfig({
@@ -55,7 +60,16 @@ interface SkillsState {
   /** Number of writes sent or queued per skill id. */
   pendingWrites: Readonly<Record<string, number>>;
   loadStatus: SkillsLoadStatus;
+  /** Kept in the store so the filters survive leaving and returning to the page. */
+  filter: SkillsFilter;
 }
+
+export interface SkillsFilter {
+  readonly query: string;
+  readonly category: SkillCategoryFilter;
+}
+
+export const NO_FILTER: SkillsFilter = { query: '', category: 'All' };
 
 type Operation = 'create' | 'update' | 'delete';
 
@@ -89,7 +103,12 @@ export const SkillsStore = signalStore(
 
   withEntities(skillConfig),
 
-  withState<SkillsState>({ confirmed: {}, pendingWrites: {}, loadStatus: 'idle' }),
+  withState<SkillsState>({
+    confirmed: {},
+    pendingWrites: {},
+    loadStatus: 'idle',
+    filter: NO_FILTER,
+  }),
 
   withComputed((store) => ({
     /** In creation order, so a skill keeps its place after a rollback. */
@@ -109,6 +128,25 @@ export const SkillsStore = signalStore(
   })),
 
   withComputed((store) => ({
+    isFiltered: computed(() => {
+      const { query, category } = store.filter();
+      return query.trim() !== '' || category !== 'All';
+    }),
+    /** Skills matching the search (name, description, instructions) and category. */
+    visibleSkills: computed(() => {
+      const { query, category } = store.filter();
+      const needle = query.trim().toLocaleLowerCase();
+      return store
+        .skills()
+        .filter(
+          (skill) =>
+            (category === 'All' || skill.category === category) &&
+            (needle === '' ||
+              [skill.name, skill.description, ...skill.instructions].some((text) =>
+                text.toLocaleLowerCase().includes(needle),
+              )),
+        );
+    }),
     /** Sent with each chat prompt; drafts are not known to the server yet. */
     enabledSkillIds: computed(() =>
       store
@@ -342,6 +380,11 @@ export const SkillsStore = signalStore(
 
     return {
       load,
+      setQuery: (query: string): void =>
+        patchState(store, ({ filter }) => ({ filter: { ...filter, query } })),
+      setCategory: (category: SkillCategoryFilter): void =>
+        patchState(store, ({ filter }) => ({ filter: { ...filter, category } })),
+      clearFilter: (): void => patchState(store, { filter: NO_FILTER }),
       create,
       /** Saves the form's fields. Ignored for drafts until the server has created them. */
       update: (id: string, draft: SkillDraft): void => update(id, draft),

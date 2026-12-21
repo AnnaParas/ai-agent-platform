@@ -18,3 +18,15 @@ window.matchMedia ??= (query: string): MediaQueryList =>
     removeListener: () => undefined,
     dispatchEvent: () => false,
   }) as MediaQueryList;
+
+// jsdom has <dialog> but not its modal methods: open/close by attribute and
+// fire `close`, like a browser.
+HTMLDialogElement.prototype.showModal ??= function showModal(this: HTMLDialogElement): void {
+  this.setAttribute('open', '');
+};
+HTMLDialogElement.prototype.close ??= function close(this: HTMLDialogElement): void {
+  if (this.hasAttribute('open')) {
+    this.removeAttribute('open');
+    this.dispatchEvent(new Event('close'));
+  }
+};

@@ -14,6 +14,14 @@ export type SkillCategoryFilter = SkillCategory | 'All';
 export const SKILL_ICONS = ['code', 'chart', 'file', 'book'] as const;
 export type SkillIcon = (typeof SKILL_ICONS)[number];
 
+/** Each category has its own icon, so the form does not ask for one. */
+export const CATEGORY_ICONS: Readonly<Record<SkillCategory, SkillIcon>> = {
+  Development: 'code',
+  Analytics: 'chart',
+  Reporting: 'file',
+  Documentation: 'book',
+};
+
 export const RESPONSE_FORMATS = ['prose', 'bullets', 'table'] as const;
 export type ResponseFormat = (typeof RESPONSE_FORMATS)[number];
 

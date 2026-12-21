@@ -194,6 +194,37 @@ describe('SkillsStore', () => {
     });
   });
 
+  describe('filtering', () => {
+    beforeEach(loadSeed);
+
+    it('matches the search in names, descriptions and instructions, ignoring case', () => {
+      store.setQuery('code');
+      expect(store.visibleSkills().map((s) => s.id)).toEqual(['skill-1']);
+
+      store.setQuery('SEVERITY');
+      expect(store.visibleSkills()).toHaveLength(2);
+    });
+
+    it('filters by category and combines with the search', () => {
+      store.setCategory('Analytics');
+      expect(store.visibleSkills()).toHaveLength(2);
+
+      store.setQuery('data');
+      expect(store.visibleSkills().map((s) => s.id)).toEqual(['skill-2']);
+      expect(store.isFiltered()).toBe(true);
+    });
+
+    it('clears both filters', () => {
+      store.setQuery('nothing matches this');
+      store.setCategory('Reporting');
+
+      store.clearFilter();
+
+      expect(store.isFiltered()).toBe(false);
+      expect(store.visibleSkills()).toHaveLength(2);
+    });
+  });
+
   describe('creating', () => {
     beforeEach(loadSeed);
 

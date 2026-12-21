@@ -34,6 +34,38 @@
     }
   }
 
+  &--danger {
+    background: var(--color-status-error-surface);
+    border-color: var(--color-status-error);
+    color: var(--color-status-error-text);
+
+    &:hover:not([aria-disabled='true']) {
+      background: color-mix(
+        in srgb,
+        var(--color-status-error-surface),
+        var(--color-status-error) 15%
+      );
+    }
+  }
+
+  // Compact text button used on cards: icon + small label.
+  &--text {
+    @include type.small-label;
+    min-height: 40px;
+    padding: var(--space-8);
+    gap: var(--space-4);
+    background: transparent;
+    color: var(--color-action-tint-text);
+
+    &:hover:not([aria-disabled='true']) {
+      background: var(--color-canvas-subtle);
+    }
+  }
+
+  &--text-danger {
+    color: var(--color-status-error-text);
+  }
+
   // aria-disabled keeps the button focusable, so focus is not lost when it
   // becomes unavailable; click handlers must check the state themselves.
   &[aria-disabled='true'] {
