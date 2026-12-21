@@ -24,10 +24,21 @@
   padding: 0 var(--space-32) var(--space-20);
 
   .column {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--space-12);
   }
+}
+
+.jump-to-latest {
+  position: absolute;
+  bottom: calc(100% + var(--space-12));
+  left: 50%;
+  z-index: 1;
+  border-radius: var(--radius-full);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 50%);
+  transform: translateX(-50%);
 }
 
 .disclaimer {

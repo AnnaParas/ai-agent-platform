@@ -104,6 +104,10 @@ describe('ChatStore', () => {
       expect(lastAssistantMessage()).toMatchObject({ status: 'complete', content: 'Hi there' });
       expect(store.isStreaming()).toBe(false);
       expect(store.streamingText()).toBe('');
+      expect(store.lastFinishedReply()).toEqual({
+        conversationId: store.activeConversationId(),
+        messageId: lastAssistantMessage().id,
+      });
     });
 
     it('ignores chunks addressed to another message', () => {

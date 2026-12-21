@@ -7,20 +7,11 @@ import { App } from './app';
 import { ChatApi } from './core/api/chat-api';
 import { routes } from './app.routes';
 
-function stubMatchMedia(): void {
-  window.matchMedia = vi.fn().mockReturnValue({
-    matches: false,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-  });
-}
-
 describe('App shell', () => {
   let fixture: ComponentFixture<App>;
   let element: HTMLElement;
 
   beforeEach(async () => {
-    stubMatchMedia();
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [provideRouter(routes), { provide: ChatApi, useClass: FakeChatApi }],

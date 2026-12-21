@@ -108,7 +108,7 @@ export class App {
     // The chat page is lazy-loaded, so wait for the navigation before focusing
     // the prompt; keyboard users can then type straight away.
     await this.router.navigateByUrl('/');
-    afterNextRender(() => document.getElementById('chat-prompt')?.focus(), {
+    afterNextRender(() => document.getElementById('chat-prompt')?.focus({ preventScroll: true }), {
       injector: this.injector,
     });
   }

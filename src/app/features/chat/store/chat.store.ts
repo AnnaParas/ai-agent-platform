@@ -34,6 +34,8 @@ interface ChatState {
    * changes twice per reply (on send and on finish), not once per token.
    */
   streamingText: string;
+  /** The reply that finished most recently, in any state (for announcements). */
+  lastFinishedReply: ActiveStream | null;
 }
 
 /** How a stream ended; maps onto the final status of the assistant message. */
@@ -63,6 +65,7 @@ export const ChatStore = signalStore(
     activeConversationId: null,
     activeStream: null,
     streamingText: '',
+    lastFinishedReply: null,
   }),
 
   withComputed((store) => ({
@@ -167,7 +170,7 @@ export const ChatStore = signalStore(
         );
       }
 
-      patchState(store, { activeStream: null, streamingText: '' });
+      patchState(store, { activeStream: null, streamingText: '', lastFinishedReply: stream });
     }
 
     function handleChunk(chunk: StreamChunk): void {
