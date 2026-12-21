@@ -1,0 +1,120 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# A newer push to the same branch cancels the run in progress.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NG_CLI_ANALYTICS: 'false'
+
+jobs:
+  checks:
+    name: Lint, test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type-check app and specs
+        run: npm run typecheck
+
+      - name: Unit tests with coverage
+        run: npm run test:coverage -- --ci
+
+      - name: Production build
+        run: npm run build
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: coverage/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  docker:
+    name: Docker image smoke test
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Build image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: ai-agent-platform:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Start container
+        run: docker run -d --name app -p 8080:8080 ai-agent-platform:ci
+
+      - name: Wait until healthy
+        run: |
+          for i in $(seq 1 30); do
+            status=$(docker inspect -f '{{.State.Health.Status}}' app)
+            echo "health: $status"
+            [ "$status" = healthy ] && exit 0
+            sleep 2
+          done
+          exit 1
+
+      - name: Check routes, caching and headers
+        run: |
+          set -euo pipefail
+          base=http://localhost:8080
+
+          # Runs as the unprivileged nginx user.
+          test "$(docker exec app whoami)" = nginx
+
+          # SPA fallback: a client-side route serves the app shell, never cached.
+          curl -fsS "$base/skills" | grep -q '<app-root'
+          curl -fsSI "$base/skills" | grep -qi '^cache-control: no-cache'
+
+          # A missing file is a 404, not index.html.
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$base/main-MISSING0.js")" = 404
+
+          # Hashed bundles are cached for a year.
+          bundle=$(curl -fsS "$base/" | grep -o 'main-[A-Za-z0-9]*\.js' | head -1)
+          curl -fsSI "$base/$bundle" | grep -qi 'cache-control: public, max-age=31536000, immutable'
+
+          # Security headers, and the hash-based script policy from autoCsp.
+          headers=$(curl -fsSI "$base/")
+          echo "$headers"
+          echo "$headers" | grep -qi "^content-security-policy:.*frame-ancestors 'none'"
+          echo "$headers" | grep -qi '^x-content-type-options: nosniff'
+          curl -fsS "$base/" | grep -q "http-equiv=\"Content-Security-Policy\""
+
+      - name: Container logs
+        if: always()
+        run: docker logs app || true
