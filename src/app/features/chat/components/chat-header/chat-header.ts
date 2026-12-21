@@ -10,4 +10,5 @@ import { RouterLink } from '@angular/router';
 })
 export class ChatHeader {
   readonly isStreaming = input(false);
+  readonly canManageSkills = input(false);
 }

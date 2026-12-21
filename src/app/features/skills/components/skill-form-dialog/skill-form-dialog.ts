@@ -207,20 +207,53 @@ export class SkillFormDialog implements OnInit {
     this.close();
   }
 
+  /** Settles the pending "leave the page?" question, if any. */
+  private resolveDiscard: ((discard: boolean) => void) | null = null;
+
+  /** True when closing now would lose input. */
+  hasUnsavedChanges(): boolean {
+    return this.form.dirty;
+  }
+
+  /**
+   * Asks inside the dialog whether to throw the changes away; used by the
+   * route guard when the user navigates away (e.g. with Back).
+   */
+  confirmDiscard(): Promise<boolean> {
+    this.resolveDiscard?.(false);
+    this.askToDiscard();
+    return new Promise((resolve) => (this.resolveDiscard = resolve));
+  }
+
   /** Cancel button, close button and Escape all come here. */
   protected requestClose(event?: Event): void {
     event?.preventDefault();
     if (this.form.dirty && !this.confirmingDiscard()) {
-      this.confirmingDiscard.set(true);
-      this.focusLater('#keep-editing');
+      this.askToDiscard();
       return;
     }
-    this.close();
+    this.discard();
   }
 
   protected keepEditing(): void {
     this.confirmingDiscard.set(false);
+    this.settleDiscard(false);
     this.focusLater('#skill-name');
+  }
+
+  protected discard(): void {
+    this.settleDiscard(true);
+    this.close();
+  }
+
+  private askToDiscard(): void {
+    this.confirmingDiscard.set(true);
+    this.focusLater('#keep-editing');
+  }
+
+  private settleDiscard(discard: boolean): void {
+    this.resolveDiscard?.(discard);
+    this.resolveDiscard = null;
   }
 
   protected close(): void {

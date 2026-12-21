@@ -41,28 +41,48 @@
     }
   </section>
 
-  <hr class="divider" />
+  @if (canManageSkills()) {
+    <hr class="divider" />
 
-  <a
-    class="nav-item"
-    routerLink="/skills"
-    routerLinkActive="nav-item--active"
-    ariaCurrentWhenActive="page"
-    (click)="navigated.emit()"
-  >
-    <span class="icon icon--20 icon--skills" aria-hidden="true"></span>
-    <span class="nav-item__label">Agent Skills</span>
-    <span class="icon icon--chevron" aria-hidden="true"></span>
-  </a>
+    <a
+      class="nav-item"
+      routerLink="/skills"
+      routerLinkActive="nav-item--active"
+      ariaCurrentWhenActive="page"
+      (click)="navigated.emit()"
+    >
+      <span class="icon icon--20 icon--skills" aria-hidden="true"></span>
+      <span class="nav-item__label">Agent Skills</span>
+      <span class="icon icon--chevron" aria-hidden="true"></span>
+    </a>
+  }
 </nav>
 
 <div class="account">
   <hr class="divider" />
+  @let account = user();
   <div class="profile">
-    <span class="profile__avatar" aria-hidden="true">MP</span>
+    <span class="profile__avatar" aria-hidden="true">{{ initialsOf(account.name) }}</span>
     <span class="profile__details">
-      <span class="profile__name">Maya Patel</span>
-      <span class="profile__team">Enterprise Operations</span>
+      <span class="profile__name">{{ account.name }}</span>
+      <span class="profile__team">{{ account.team }}</span>
     </span>
+    <button
+      type="button"
+      class="icon-button icon-button--ghost profile__sign-out"
+      aria-label="Sign out"
+      title="Sign out"
+      (click)="signOut.emit()"
+    >
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <path
+          d="M8 4H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3M12 13l3-3-3-3M15 10H8"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </button>
   </div>
 </div>

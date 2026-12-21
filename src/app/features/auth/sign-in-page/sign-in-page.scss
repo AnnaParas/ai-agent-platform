@@ -1,0 +1,95 @@
+@use 'typography' as type;
+
+.sign-in {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding: var(--space-24) var(--space-16);
+  background: var(--color-canvas-background);
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  width: min(480px, 100%);
+  padding: var(--space-40) var(--space-32);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-16);
+  background: var(--color-canvas-surface);
+}
+
+.brand {
+  align-self: flex-start;
+  margin-bottom: var(--space-12);
+}
+
+.title {
+  @include type.h1;
+  margin: 0;
+}
+
+.lead {
+  @include type.body;
+  margin: 0 0 var(--space-12);
+  color: var(--color-text-secondary);
+}
+
+.accounts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.account {
+  display: flex;
+  gap: var(--space-12);
+  align-items: center;
+  width: 100%;
+  padding: var(--space-12);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-12);
+  background: var(--color-canvas-surface);
+  color: var(--color-text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--motion-duration-fast) var(--motion-easing);
+
+  &:hover {
+    background: var(--color-canvas-subtle);
+  }
+
+  &__avatar {
+    @include type.label;
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-full);
+    background: var(--color-action-tint);
+    color: var(--color-action-tint-text);
+  }
+
+  &__details {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__name {
+    @include type.label;
+  }
+
+  &__meta {
+    @include type.caption;
+    color: var(--color-text-secondary);
+  }
+}

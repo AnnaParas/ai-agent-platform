@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 
 import { MockSkillsApi } from '../../../../core/api/mock-skills-api';
+import type { HasUnsavedChanges } from '../../../../core/auth/auth.guards';
 import type { SimulatedFailure } from '../../../../core/api/mock-skills-api';
 import { SKILL_CATEGORIES } from '../../../../core/models/skill.models';
 import type {
@@ -36,13 +37,17 @@ const SIMULATIONS: readonly { value: SimulatedFailure; label: string }[] = [
   templateUrl: './skills-page.html',
   styleUrl: './skills-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(window:beforeunload)': 'onBeforeUnload($event)',
+  },
 })
-export class SkillsPage {
+export class SkillsPage implements HasUnsavedChanges {
   protected readonly store = inject(SkillsStore);
   /** Only present with the mock backend; powers the demo controls. */
   protected readonly mockApi = inject(MockSkillsApi, { optional: true });
   private readonly injector = inject(Injector);
   private readonly listHeading = viewChild.required<ElementRef<HTMLElement>>('listHeading');
+  private readonly formDialog = viewChild(SkillFormDialog);
 
   protected readonly categories = SKILL_CATEGORIES;
   protected readonly simulations = SIMULATIONS;
@@ -66,6 +71,21 @@ export class SkillsPage {
       ? `Showing ${this.store.visibleSkills().length} of ${skills} · ${enabled} enabled`
       : `${skills} · ${enabled} enabled`;
   });
+
+  hasUnsavedChanges(): boolean {
+    return this.formDialog()?.hasUnsavedChanges() ?? false;
+  }
+
+  confirmDiscard(): Promise<boolean> {
+    return this.formDialog()?.confirmDiscard() ?? Promise.resolve(true);
+  }
+
+  /** Reloading or closing the tab: the browser shows its own warning. */
+  protected onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.hasUnsavedChanges()) {
+      event.preventDefault();
+    }
+  }
 
   protected onSearch(event: Event): void {
     this.store.setQuery((event.target as HTMLInputElement).value);

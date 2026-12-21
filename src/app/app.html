@@ -1,61 +1,69 @@
-<a class="skip-link" href="#main-content" (click)="skipToMain($event)">Skip to main content</a>
+@if (auth.user(); as user) {
+  <a class="skip-link" href="#main-content" (click)="skipToMain($event)">Skip to main content</a>
 
-<div class="shell" [class.shell--menu-open]="menuOpen()">
-  <app-sidebar
-    id="app-sidebar"
-    class="shell__sidebar"
-    [conversations]="chatStore.recentConversations()"
-    [activeConversationId]="chatStore.activeConversationId()"
-    (newConversation)="startNewConversation()"
-    (conversationSelected)="openConversation($event)"
-    (navigated)="closeMenu({ restoreFocus: false })"
-  />
+  <div class="shell" [class.shell--menu-open]="menuOpen()">
+    <app-sidebar
+      id="app-sidebar"
+      class="shell__sidebar"
+      [conversations]="chatStore.recentConversations()"
+      [activeConversationId]="chatStore.activeConversationId()"
+      [user]="user"
+      [canManageSkills]="auth.hasPermission('skills:manage')"
+      (newConversation)="startNewConversation()"
+      (conversationSelected)="openConversation($event)"
+      (navigated)="closeMenu({ restoreFocus: false })"
+      (signOut)="signOut()"
+    />
 
-  <button
-    type="button"
-    class="shell__backdrop"
-    tabindex="-1"
-    aria-label="Close navigation"
-    (click)="closeMenu()"
-  ></button>
+    <button
+      type="button"
+      class="shell__backdrop"
+      tabindex="-1"
+      aria-label="Close navigation"
+      (click)="closeMenu()"
+    ></button>
 
-  <div class="shell__content" [inert]="menuOpen()">
-    <header class="topbar">
-      <button
-        #menuButton
-        type="button"
-        class="topbar__menu"
-        aria-label="Open navigation"
-        aria-controls="app-sidebar"
-        [attr.aria-expanded]="menuOpen()"
-        (click)="openMenu()"
-      >
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <path
-            d="M3 5h14M3 10h14M3 15h14"
-            stroke="currentColor"
-            stroke-width="1.5"
-            stroke-linecap="round"
+    <div class="shell__content" [inert]="menuOpen()">
+      <header class="topbar">
+        <button
+          #menuButton
+          type="button"
+          class="topbar__menu"
+          aria-label="Open navigation"
+          aria-controls="app-sidebar"
+          [attr.aria-expanded]="menuOpen()"
+          (click)="openMenu()"
+        >
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path
+              d="M3 5h14M3 10h14M3 15h14"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
+        <span class="topbar__brand">
+          <img
+            class="topbar__wordmark"
+            src="brand/deloitte-wordmark-on-dark.svg"
+            alt="Deloitte"
+            width="109"
+            height="20"
           />
-        </svg>
-      </button>
-      <span class="topbar__brand">
-        <img
-          class="topbar__wordmark"
-          src="brand/deloitte-wordmark-on-dark.svg"
-          alt="Deloitte"
-          width="109"
-          height="20"
-        />
-        <span class="topbar__product">AI</span>
-      </span>
-    </header>
+          <span class="topbar__product">AI</span>
+        </span>
+      </header>
 
-    <main #main id="main-content" class="shell__main" tabindex="-1">
-      <router-outlet />
-    </main>
+      <main #main id="main-content" class="shell__main" tabindex="-1">
+        <router-outlet />
+      </main>
+    </div>
   </div>
-</div>
+} @else {
+  <!-- Signed out: the sign-in page renders without the workspace shell. -->
+  <router-outlet />
+}
 
 <!-- Outside the shell so it stays usable while the drawer makes the content inert. -->
 <app-toast-outlet />

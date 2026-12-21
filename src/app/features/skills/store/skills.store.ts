@@ -1,4 +1,4 @@
-import { computed, inject } from '@angular/core';
+import { computed, effect, inject, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   patchState,
@@ -27,11 +27,13 @@ import {
   exhaustMap,
   finalize,
   pipe,
+  takeUntil,
   tap,
 } from 'rxjs';
 import type { Observable } from 'rxjs';
 
 import { SkillsApi, SkillsApiError } from '../../../core/api/skills-api';
+import { AuthStore } from '../../../core/auth/auth.store';
 import type {
   AgentSkill,
   SkillCategoryFilter,
@@ -157,6 +159,13 @@ export const SkillsStore = signalStore(
   })),
 
   withMethods((store, api = inject(SkillsApi), toasts = inject(ToastStore)) => {
+    /**
+     * Bumped by reset(). Answers to requests sent before a reset (e.g. by
+     * the previous user) are ignored.
+     */
+    let session = 0;
+    const resetting$ = new Subject<void>();
+
     const pendingCount = (id: string): number => store.pendingWrites()[id] ?? 0;
 
     function countPending(id: string, change: 1 | -1): void {
@@ -251,9 +260,10 @@ export const SkillsStore = signalStore(
       handlers: { success: (result: T) => void; failure: (error: unknown) => void },
     ): void {
       countPending(id, 1);
+      const requestSession = session;
       let settled = false;
       const settle = (): void => {
-        if (!settled) {
+        if (!settled && requestSession === session) {
           settled = true;
           countPending(id, -1);
         }
@@ -262,10 +272,12 @@ export const SkillsStore = signalStore(
       writeQueue.next(
         defer(request).pipe(
           tap((result) => {
+            if (requestSession !== session) return;
             settle();
             handlers.success(result);
           }),
           catchError((error: unknown) => {
+            if (requestSession !== session) return EMPTY;
             settle();
             handlers.failure(error);
             return EMPTY;
@@ -282,6 +294,7 @@ export const SkillsStore = signalStore(
         tap(() => patchState(store, { loadStatus: 'loading' })),
         exhaustMap(() =>
           api.list().pipe(
+            takeUntil(resetting$),
             tap((skills) =>
               patchState(store, setAllEntities([...skills], skillConfig), {
                 confirmed: Object.fromEntries(skills.map((skill) => [skill.id, skill])),
@@ -378,8 +391,21 @@ export const SkillsStore = signalStore(
       });
     }
 
+    /** Forgets all skills and pending work (on sign-out or user change). */
+    function reset(): void {
+      session++;
+      resetting$.next();
+      patchState(store, setAllEntities([] as AgentSkill[], skillConfig), {
+        confirmed: {},
+        pendingWrites: {},
+        loadStatus: 'idle',
+        filter: NO_FILTER,
+      });
+    }
+
     return {
       load,
+      reset,
       setQuery: (query: string): void =>
         patchState(store, ({ filter }) => ({ filter: { ...filter, query } })),
       setCategory: (category: SkillCategoryFilter): void =>
@@ -396,7 +422,25 @@ export const SkillsStore = signalStore(
 
   withHooks({
     onInit(store) {
-      store.load();
+      // Skills are loaded for the signed-in user, and dropped when they sign out.
+      const auth = inject(AuthStore);
+      let userId = auth.user()?.id ?? null;
+      if (userId) {
+        store.load();
+      }
+      effect(() => {
+        const current = auth.user()?.id ?? null;
+        if (current === userId) {
+          return;
+        }
+        userId = current;
+        untracked(() => {
+          store.reset();
+          if (current) {
+            store.load();
+          }
+        });
+      });
     },
   }),
 );

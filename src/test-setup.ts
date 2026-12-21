@@ -30,3 +30,6 @@ HTMLDialogElement.prototype.close ??= function close(this: HTMLDialogElement): v
     this.dispatchEvent(new Event('close'));
   }
 };
+
+// Sessions are kept in sessionStorage; start every test signed out.
+afterEach(() => sessionStorage.clear());

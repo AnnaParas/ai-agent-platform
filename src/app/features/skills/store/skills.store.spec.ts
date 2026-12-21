@@ -2,6 +2,8 @@ import { TestBed } from '@angular/core/testing';
 
 import { SkillsApi } from '../../../core/api/skills-api';
 import { ToastStore } from '../../../core/notifications/toast.store';
+import { ANALYST, signInAs } from '../../../../testing/auth';
+import { AuthStore } from '../../../core/auth/auth.store';
 import { FakeSkillsApi } from '../../../../testing/fake-skills-api';
 import { SKILL_DRAFT, makeSkill } from '../../../../testing/skill-fixtures';
 import { DRAFT_ID_PREFIX, SkillsStore } from './skills.store';
@@ -22,6 +24,7 @@ describe('SkillsStore', () => {
   beforeEach(() => {
     api = new FakeSkillsApi();
     TestBed.configureTestingModule({ providers: [{ provide: SkillsApi, useValue: api }] });
+    signInAs();
     store = TestBed.inject(SkillsStore);
     toasts = TestBed.inject(ToastStore);
   });
@@ -222,6 +225,43 @@ describe('SkillsStore', () => {
 
       expect(store.isFiltered()).toBe(false);
       expect(store.visibleSkills()).toHaveLength(2);
+    });
+  });
+
+  describe('changing user', () => {
+    beforeEach(loadSeed);
+
+    it('forgets skills, filters and pending work on sign-out', () => {
+      store.setQuery('code');
+      store.setEnabled('skill-1', false);
+
+      TestBed.inject(AuthStore).signOut();
+      TestBed.tick();
+
+      expect(store.skills()).toEqual([]);
+      expect(store.confirmed()).toEqual({});
+      expect(store.pendingIds().size).toBe(0);
+      expect(store.isFiltered()).toBe(false);
+    });
+
+    it("ignores the previous user's late answers", () => {
+      store.setEnabled('skill-1', false);
+      TestBed.inject(AuthStore).signOut();
+      TestBed.tick();
+
+      api.succeed({ ...codeAssistant, enabled: false, version: 2 });
+
+      expect(store.skills()).toEqual([]);
+    });
+
+    it('loads again for the next user', () => {
+      const calls = api.calls.length;
+      TestBed.inject(AuthStore).signOut();
+      TestBed.tick();
+      signInAs(ANALYST);
+      TestBed.tick();
+
+      expect(api.calls.slice(calls).map((call) => call.method)).toEqual(['list']);
     });
   });
 

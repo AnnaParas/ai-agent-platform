@@ -1,10 +1,25 @@
-import { computed, inject } from '@angular/core';
-import { patchState, signalStore, type, withComputed, withMethods, withState } from '@ngrx/signals';
-import { addEntity, entityConfig, updateEntity, withEntities } from '@ngrx/signals/entities';
+import { computed, effect, inject, untracked } from '@angular/core';
+import {
+  patchState,
+  signalStore,
+  type,
+  withComputed,
+  withHooks,
+  withMethods,
+  withState,
+} from '@ngrx/signals';
+import {
+  addEntity,
+  entityConfig,
+  removeAllEntities,
+  updateEntity,
+  withEntities,
+} from '@ngrx/signals/entities';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { EMPTY, Subject, catchError, exhaustMap, filter, map, pipe, takeUntil, tap } from 'rxjs';
 
 import { ChatApi } from '../../../core/api/chat-api';
+import { AuthStore } from '../../../core/auth/auth.store';
 import { SkillsStore } from '../../skills/store/skills.store';
 import type {
   ChatMessage,
@@ -240,6 +255,32 @@ export const ChatStore = signalStore(
           patchState(store, { activeConversationId: conversationId });
         }
       },
+
+      /** Stops any reply and forgets every conversation (on sign-out). */
+      reset(): void {
+        cancel$.next();
+        patchState(store, removeAllEntities(conversationConfig), {
+          activeConversationId: null,
+          activeStream: null,
+          streamingText: '',
+          lastFinishedReply: null,
+        });
+      },
     };
+  }),
+
+  withHooks({
+    onInit(store) {
+      // Conversations belong to the signed-in user: drop them when that changes.
+      const auth = inject(AuthStore);
+      let userId = auth.user()?.id ?? null;
+      effect(() => {
+        const current = auth.user()?.id ?? null;
+        if (current !== userId) {
+          userId = current;
+          untracked(() => store.reset());
+        }
+      });
+    },
   }),
 );

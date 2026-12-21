@@ -13,6 +13,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 
+import { SIGN_IN_PATH } from './core/auth/auth.guards';
+import { AuthStore } from './core/auth/auth.store';
 import { ChatStore } from './features/chat/store/chat.store';
 import { Sidebar } from './layout/sidebar/sidebar';
 import { ToastOutlet } from './layout/toast-outlet/toast-outlet';
@@ -31,6 +33,7 @@ const DRAWER_MEDIA_QUERY = '(max-width: 899px)';
   },
 })
 export class App {
+  protected readonly auth = inject(AuthStore);
   protected readonly chatStore = inject(ChatStore);
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
@@ -102,6 +105,17 @@ export class App {
   protected openConversation(conversationId: string): void {
     this.chatStore.openConversation(conversationId);
     void this.showChat();
+  }
+
+  /**
+   * Signs out and goes to the sign-in page. A skill form with unsaved
+   * changes cannot be open here: it is a modal dialog, so the sidebar is
+   * inert while it shows.
+   */
+  protected signOut(): void {
+    this.closeMenu({ restoreFocus: false });
+    this.auth.signOut();
+    void this.router.navigateByUrl(SIGN_IN_PATH, { replaceUrl: true });
   }
 
   private async showChat(): Promise<void> {

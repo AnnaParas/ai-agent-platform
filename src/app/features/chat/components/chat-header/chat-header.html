@@ -9,11 +9,13 @@
   <p class="identity__subtitle">Your intelligent enterprise assistant</p>
 </div>
 
-<a
-  class="icon-button"
-  routerLink="/skills"
-  aria-label="Configure agent skills"
-  title="Configure agent skills"
->
-  <span class="icon icon--20 icon--settings" aria-hidden="true"></span>
-</a>
+@if (canManageSkills()) {
+  <a
+    class="icon-button"
+    routerLink="/skills"
+    aria-label="Configure agent skills"
+    title="Configure agent skills"
+  >
+    <span class="icon icon--20 icon--settings" aria-hidden="true"></span>
+  </a>
+}

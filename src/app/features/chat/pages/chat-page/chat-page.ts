@@ -7,6 +7,7 @@ import { ChatMessageList } from '../../components/chat-message-list/chat-message
 import { ChatWelcome } from '../../components/chat-welcome/chat-welcome';
 import { AutoScroll } from '../../directives/auto-scroll';
 import { ChatStore } from '../../store/chat.store';
+import { AuthStore } from '../../../../core/auth/auth.store';
 
 /** Container: connects the chat store to presentational components. */
 @Component({
@@ -18,6 +19,7 @@ import { ChatStore } from '../../store/chat.store';
 })
 export class ChatPage {
   protected readonly store = inject(ChatStore);
+  protected readonly auth = inject(AuthStore);
 
   protected send(prompt: string, autoScroll: AutoScroll): void {
     this.store.sendPrompt(prompt);

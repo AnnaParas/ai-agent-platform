@@ -3,6 +3,7 @@ import type { ComponentFixture } from '@angular/core/testing';
 
 import { MockSkillsApi } from '../../../../core/api/mock-skills-api';
 import { SkillsApi } from '../../../../core/api/skills-api';
+import { signInAs } from '../../../../../testing/auth';
 import { FakeSkillsApi } from '../../../../../testing/fake-skills-api';
 import { makeSkill } from '../../../../../testing/skill-fixtures';
 import { SkillsStore } from '../../store/skills.store';
@@ -29,6 +30,7 @@ describe('SkillsPage', () => {
     TestBed.configureTestingModule({
       providers: [{ provide: SkillsApi, useValue: api }, ...(providers as never[])],
     });
+    signInAs();
     fixture = TestBed.createComponent(SkillsPage);
     host = fixture.nativeElement as HTMLElement;
     document.body.append(host);

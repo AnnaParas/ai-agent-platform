@@ -1,0 +1,27 @@
+<main class="sign-in" id="main-content" tabindex="-1">
+  <div class="card">
+    <img
+      class="brand"
+      src="brand/deloitte-wordmark-on-dark.svg"
+      alt="Deloitte"
+      width="131"
+      height="24"
+    />
+    <h1 class="title">Sign in to AI Agent Platform</h1>
+    <p class="lead">This demo uses mock single sign-on. Choose an account to continue.</p>
+
+    <ul class="accounts" aria-label="Demo accounts">
+      @for (account of accounts; track account.id) {
+        <li>
+          <button type="button" class="account" (click)="signIn(account)">
+            <span class="account__avatar" aria-hidden="true">{{ initialsOf(account.name) }}</span>
+            <span class="account__details">
+              <span class="account__name">Continue as {{ account.name }}</span>
+              <span class="account__meta">{{ account.team }} · {{ describe(account) }}</span>
+            </span>
+          </button>
+        </li>
+      }
+    </ul>
+  </div>
+</main>

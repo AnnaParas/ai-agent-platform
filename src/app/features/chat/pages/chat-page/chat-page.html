@@ -1,4 +1,7 @@
-<app-chat-header [isStreaming]="store.isStreaming()" />
+<app-chat-header
+  [isStreaming]="store.isStreaming()"
+  [canManageSkills]="auth.hasPermission('skills:manage')"
+/>
 
 <div class="conversation" #autoScroll="autoScroll" [appAutoScroll]="store.activeConversationId()">
   <div class="column">

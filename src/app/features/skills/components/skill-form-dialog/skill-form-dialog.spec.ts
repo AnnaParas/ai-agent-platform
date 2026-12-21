@@ -229,6 +229,22 @@ describe('SkillFormDialog', () => {
       expect(host.textContent).toContain('Discard your changes?');
     });
 
+    it('answers the route guard: keep editing stays, discard leaves', async () => {
+      const component = fixture.componentInstance;
+      expect(component.hasUnsavedChanges()).toBe(true);
+
+      const stay = component.confirmDiscard();
+      await fixture.whenStable();
+      button('Keep editing').click();
+      expect(await stay).toBe(false);
+
+      const leave = component.confirmDiscard();
+      await fixture.whenStable();
+      button('Discard').click();
+      expect(await leave).toBe(true);
+      expect(closed).toBe(1);
+    });
+
     it('closes after confirming', async () => {
       button('Cancel').click();
       await fixture.whenStable();

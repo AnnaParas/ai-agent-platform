@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import type { ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
+import { ADMIN } from '../../../testing/auth';
 import { Sidebar } from './sidebar';
 
 describe('Sidebar', () => {
@@ -11,6 +12,7 @@ describe('Sidebar', () => {
   beforeEach(async () => {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     fixture = TestBed.createComponent(Sidebar);
+    fixture.componentRef.setInput('user', ADMIN);
     element = fixture.nativeElement as HTMLElement;
     await fixture.whenStable();
   });
@@ -44,5 +46,25 @@ describe('Sidebar', () => {
     element.querySelector<HTMLButtonElement>('.conversation')?.click();
 
     expect(chosen).toEqual(['a']);
+  });
+
+  it('shows the signed-in user and a sign-out button', () => {
+    const signedOut: unknown[] = [];
+    fixture.componentInstance.signOut.subscribe(() => signedOut.push(true));
+
+    expect(element.querySelector('.profile__name')?.textContent).toBe('Maya Patel');
+    expect(element.querySelector('.profile__avatar')?.textContent).toBe('MP');
+
+    element.querySelector<HTMLButtonElement>('[aria-label="Sign out"]')?.click();
+    expect(signedOut).toHaveLength(1);
+  });
+
+  it('shows the Agent Skills link only to users who can manage skills', async () => {
+    expect(element.querySelector('a[href="/skills"]')).toBeNull();
+
+    fixture.componentRef.setInput('canManageSkills', true);
+    await fixture.whenStable();
+
+    expect(element.querySelector('a[href="/skills"]')).not.toBeNull();
   });
 });

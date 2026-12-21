@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import type { ComponentFixture } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 
+import { ADMIN, signInAs } from '../testing/auth';
 import { FakeChatApi } from '../testing/fake-chat-api';
 import { FakeSkillsApi } from '../testing/fake-skills-api';
 import { App } from './app';
@@ -23,6 +24,7 @@ describe('App shell', () => {
       ],
     }).compileComponents();
 
+    signInAs(ADMIN);
     fixture = TestBed.createComponent(App);
     element = fixture.nativeElement as HTMLElement;
     await fixture.whenStable();
@@ -78,5 +80,14 @@ describe('App shell', () => {
     await fixture.whenStable();
 
     expect(skillsLink.getAttribute('aria-current')).toBe('page');
+  });
+
+  it('signs out to the sign-in page, without the workspace shell', async () => {
+    query<HTMLButtonElement>('[aria-label="Sign out"]').click();
+    await fixture.whenStable();
+
+    expect(TestBed.inject(Router).url).toBe('/sign-in');
+    expect(element.querySelector('app-sidebar')).toBeNull();
+    expect(element.querySelector('h1')?.textContent).toContain('Sign in');
   });
 });

@@ -4,6 +4,8 @@ import { ChatApi } from '../../../core/api/chat-api';
 import { SkillsApi } from '../../../core/api/skills-api';
 import type { AssistantMessage } from '../../../core/models/chat.models';
 import { isAssistantMessage } from '../../../core/models/chat.models';
+import { signInAs } from '../../../../testing/auth';
+import { AuthStore } from '../../../core/auth/auth.store';
 import { FakeChatApi } from '../../../../testing/fake-chat-api';
 import { FakeSkillsApi } from '../../../../testing/fake-skills-api';
 import { makeSkill } from '../../../../testing/skill-fixtures';
@@ -27,6 +29,7 @@ describe('ChatStore', () => {
         },
       ],
     });
+    signInAs();
     store = TestBed.inject(ChatStore);
   });
 
@@ -59,6 +62,18 @@ describe('ChatStore', () => {
         responseId: reply?.id,
         prompt: 'Summarise Q3 risks',
       });
+    });
+
+    it('forgets conversations and stops the reply on sign-out', () => {
+      store.sendPrompt('Confidential question');
+      expect(api.isSubscribed).toBe(true);
+
+      TestBed.inject(AuthStore).signOut();
+      TestBed.tick();
+
+      expect(store.recentConversations()).toEqual([]);
+      expect(store.isStreaming()).toBe(false);
+      expect(api.isSubscribed).toBe(false);
     });
 
     it('sends the ids of the enabled skills with the prompt', () => {
