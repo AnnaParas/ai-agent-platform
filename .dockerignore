@@ -1,0 +1,13 @@
+# Keep the build context small and free of local files.
+.git
+.github
+.angular
+.claude
+.vscode
+node_modules
+dist
+coverage
+npm-debug.log
+*.md
+Dockerfile
+.dockerignore
