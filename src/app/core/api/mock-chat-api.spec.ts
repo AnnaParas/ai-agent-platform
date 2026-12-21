@@ -15,12 +15,12 @@ describe('MockChatApi', () => {
   let api: MockChatApi;
 
   beforeEach(() => {
-    vi.useFakeTimers();
+    jest.useFakeTimers();
     api = new MockChatApi();
   });
 
   afterEach(() => {
-    vi.useRealTimers();
+    jest.useRealTimers();
   });
 
   it('tokenizes text into words with their trailing whitespace', () => {
@@ -40,13 +40,13 @@ describe('MockChatApi', () => {
       complete: () => (completed = true),
     });
 
-    vi.advanceTimersByTime(FIRST_TOKEN_DELAY_MS - 1);
+    jest.advanceTimersByTime(FIRST_TOKEN_DELAY_MS - 1);
     expect(chunks).toHaveLength(0);
 
-    vi.advanceTimersByTime(1);
+    jest.advanceTimersByTime(1);
     expect(chunks).toEqual([{ type: 'delta', messageId: 'r1', index: 0, text: 'Thanks ' }]);
 
-    vi.advanceTimersByTime(TOKEN_INTERVAL_MS * 200);
+    jest.advanceTimersByTime(TOKEN_INTERVAL_MS * 200);
     const deltas = chunks.filter((chunk) => chunk.type === 'delta');
     expect(deltas.map((chunk) => chunk.text).join('')).toBe(composeReply('Hello'));
     expect(chunks.at(-1)).toEqual({ type: 'done', messageId: 'r1', finishReason: 'stop' });
@@ -61,7 +61,7 @@ describe('MockChatApi', () => {
       error: (err: unknown) => (error = err),
     });
 
-    vi.advanceTimersByTime(FIRST_TOKEN_DELAY_MS + TOKEN_INTERVAL_MS * 200);
+    jest.advanceTimersByTime(FIRST_TOKEN_DELAY_MS + TOKEN_INTERVAL_MS * 200);
 
     expect(chunks.length).toBeGreaterThan(0);
     expect(chunks.every((chunk) => chunk.type === 'delta')).toBe(true);
@@ -72,10 +72,10 @@ describe('MockChatApi', () => {
     const chunks: StreamChunk[] = [];
     const subscription = api.stream(request('Hello')).subscribe((chunk) => chunks.push(chunk));
 
-    vi.advanceTimersByTime(FIRST_TOKEN_DELAY_MS + TOKEN_INTERVAL_MS * 2);
+    jest.advanceTimersByTime(FIRST_TOKEN_DELAY_MS + TOKEN_INTERVAL_MS * 2);
     subscription.unsubscribe();
     const countAtStop = chunks.length;
-    vi.advanceTimersByTime(TOKEN_INTERVAL_MS * 200);
+    jest.advanceTimersByTime(TOKEN_INTERVAL_MS * 200);
 
     expect(chunks).toHaveLength(countAtStop);
   });

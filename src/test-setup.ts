@@ -1,7 +1,15 @@
+import { setupZonelessTestEnv } from 'jest-preset-angular/setup-env/zoneless';
+import { deserialize, serialize } from 'node:v8';
+
+setupZonelessTestEnv();
+
 // Browser APIs that jsdom does not implement.
 import { FakeResizeObserver } from './testing/fake-resize-observer';
 
 globalThis.ResizeObserver = FakeResizeObserver;
+
+// Browsers and Node have structuredClone; Jest's jsdom environment hides it.
+globalThis.structuredClone ??= <T>(value: T): T => deserialize(serialize(value)) as T;
 
 Element.prototype.scrollTo ??= function scrollTo(): void {
   // No layout in jsdom; tests that care about scrolling stub this per element.

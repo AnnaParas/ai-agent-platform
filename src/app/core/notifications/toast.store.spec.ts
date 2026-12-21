@@ -6,28 +6,28 @@ describe('ToastStore', () => {
   let store: InstanceType<typeof ToastStore>;
 
   beforeEach(() => {
-    vi.useFakeTimers();
+    jest.useFakeTimers();
     store = TestBed.inject(ToastStore);
   });
 
   afterEach(() => {
-    vi.useRealTimers();
+    jest.useRealTimers();
   });
 
   it('dismisses success toasts after a delay', () => {
     store.show({ tone: 'success', title: 'Saved' });
 
-    vi.advanceTimersByTime(TOAST_DURATION_MS - 1);
+    jest.advanceTimersByTime(TOAST_DURATION_MS - 1);
     expect(store.toasts()).toHaveLength(1);
 
-    vi.advanceTimersByTime(1);
+    jest.advanceTimersByTime(1);
     expect(store.toasts()).toHaveLength(0);
   });
 
   it('keeps error toasts until they are dismissed', () => {
     const id = store.show({ tone: 'error', title: 'Failed' });
 
-    vi.advanceTimersByTime(TOAST_DURATION_MS * 10);
+    jest.advanceTimersByTime(TOAST_DURATION_MS * 10);
     expect(store.toasts()).toHaveLength(1);
 
     store.dismiss(id);
@@ -36,14 +36,14 @@ describe('ToastStore', () => {
 
   it('pauses the countdown while the user is on the toasts', () => {
     store.show({ tone: 'info', title: 'Heads up' });
-    vi.advanceTimersByTime(TOAST_DURATION_MS - 1000);
+    jest.advanceTimersByTime(TOAST_DURATION_MS - 1000);
 
     store.pause();
-    vi.advanceTimersByTime(TOAST_DURATION_MS * 2);
+    jest.advanceTimersByTime(TOAST_DURATION_MS * 2);
     expect(store.toasts()).toHaveLength(1);
 
     store.resume();
-    vi.advanceTimersByTime(1000);
+    jest.advanceTimersByTime(1000);
     expect(store.toasts()).toHaveLength(0);
   });
 
@@ -63,12 +63,12 @@ describe('ToastStore', () => {
   });
 
   it('runs the action and dismisses the toast', () => {
-    const run = vi.fn();
+    const run = jest.fn();
     const id = store.show({ tone: 'error', title: 'Failed', action: { label: 'Retry', run } });
 
     store.runAction(id);
 
-    expect(run).toHaveBeenCalledOnce();
+    expect(run).toHaveBeenCalledTimes(1);
     expect(store.toasts()).toHaveLength(0);
   });
 });

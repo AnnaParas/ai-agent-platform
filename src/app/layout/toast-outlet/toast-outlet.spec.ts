@@ -37,7 +37,7 @@ describe('ToastOutlet', () => {
   });
 
   it('runs the action from its button', async () => {
-    const run = vi.fn();
+    const run = jest.fn();
     store.show({ tone: 'error', title: 'Failed', action: { label: 'Retry', run } });
     await fixture.whenStable();
 
@@ -47,7 +47,7 @@ describe('ToastOutlet', () => {
     button?.click();
     await fixture.whenStable();
 
-    expect(run).toHaveBeenCalledOnce();
+    expect(run).toHaveBeenCalledTimes(1);
     expect(host.querySelectorAll('app-toast-item')).toHaveLength(0);
   });
 
@@ -62,7 +62,7 @@ describe('ToastOutlet', () => {
   });
 
   it('pauses auto-dismiss while focus is inside', async () => {
-    const pause = vi.spyOn(store, 'pause');
+    const pause = jest.spyOn(store, 'pause');
     store.show({ tone: 'info', title: 'Note' });
     await fixture.whenStable();
 

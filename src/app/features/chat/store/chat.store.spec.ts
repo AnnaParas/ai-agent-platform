@@ -219,20 +219,20 @@ describe('ChatStore', () => {
     });
 
     it('lists the most recently updated conversation first', () => {
-      vi.useFakeTimers();
+      jest.useFakeTimers();
       try {
-        vi.setSystemTime(1_000);
+        jest.setSystemTime(1_000);
         store.sendPrompt('Older');
         api.done();
 
-        vi.setSystemTime(2_000);
+        jest.setSystemTime(2_000);
         store.startNewConversation();
         store.sendPrompt('Newer');
         api.done();
 
         expect(store.recentConversations().map((c) => c.title)).toEqual(['Newer', 'Older']);
       } finally {
-        vi.useRealTimers();
+        jest.useRealTimers();
       }
     });
 

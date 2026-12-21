@@ -9,17 +9,17 @@ describe('MockSkillsApi', () => {
   let api: MockSkillsApi;
 
   beforeEach(() => {
-    vi.useFakeTimers();
+    jest.useFakeTimers();
     api = new MockSkillsApi();
   });
 
   afterEach(() => {
-    vi.useRealTimers();
+    jest.useRealTimers();
   });
 
   async function settle<T>(request: Observable<T>): Promise<T> {
     const result = firstValueFrom(request);
-    await vi.advanceTimersByTimeAsync(MOCK_LATENCY_MS);
+    await jest.advanceTimersByTimeAsync(MOCK_LATENCY_MS);
     return result;
   }
 
@@ -30,7 +30,7 @@ describe('MockSkillsApi', () => {
       },
       (error: SkillsApiError) => error,
     );
-    await vi.advanceTimersByTimeAsync(MOCK_LATENCY_MS);
+    await jest.advanceTimersByTimeAsync(MOCK_LATENCY_MS);
     return result;
   }
 
