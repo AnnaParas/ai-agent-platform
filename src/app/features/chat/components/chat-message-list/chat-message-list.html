@@ -1,0 +1,9 @@
+<p class="divider"><span>Today</span></p>
+
+<ol class="messages" aria-label="Conversation">
+  @for (message of messages(); track message.id) {
+    <li>
+      <app-chat-message [message]="message" [class.from-user]="message.role === 'user'" />
+    </li>
+  }
+</ol>

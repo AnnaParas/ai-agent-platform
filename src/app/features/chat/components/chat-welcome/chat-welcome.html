@@ -1,0 +1,20 @@
+<div class="intro">
+  <h2 class="intro__title">{{ greeting }}! How can I help you today?</h2>
+  <p class="intro__lead">
+    Explore business data, draft reports, or work through technical tasks in one place.
+  </p>
+</div>
+
+<section class="suggestions" aria-labelledby="suggestions-heading">
+  <h3 id="suggestions-heading" class="suggestions__heading">Suggested prompts</h3>
+  <ul class="suggestions__list">
+    @for (suggestion of suggestions; track suggestion.title) {
+      <li>
+        <button type="button" class="suggestion" (click)="promptSelected.emit(suggestion.prompt)">
+          <span class="suggestion__title">{{ suggestion.title }}</span>
+          <span class="suggestion__description">{{ suggestion.description }}</span>
+        </button>
+      </li>
+    }
+  </ul>
+</section>

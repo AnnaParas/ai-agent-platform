@@ -1,0 +1,52 @@
+@let msg = message();
+
+@if (msg.role === 'user') {
+  <div class="bubble bubble--user">
+    <p class="bubble__author">You</p>
+    <p class="bubble__content">
+      <span class="bubble__text">{{ msg.content }}</span>
+    </p>
+  </div>
+} @else {
+  <div class="bubble bubble--assistant">
+    <p class="bubble__author">Enterprise AI Assistant</p>
+    <p class="bubble__content">
+      @if (msg.status === 'streaming') {
+        <app-streaming-text />
+      } @else {
+        <span class="bubble__text">{{ msg.content }}</span>
+      }
+    </p>
+  </div>
+
+  @if (msg.status === 'error') {
+    <p class="notice notice--error">
+      <span class="icon icon--14 icon--info" aria-hidden="true"></span>
+      {{ msg.error }} Please send your message again.
+    </p>
+  } @else if (msg.status === 'cancelled') {
+    <p class="notice">
+      <span class="icon icon--14 icon--info" aria-hidden="true"></span>
+      You stopped this response.
+    </p>
+  }
+
+  @if (msg.status !== 'streaming') {
+    <div class="meta">
+      <time class="meta__time" [attr.datetime]="msg.createdAt | date: 'yyyy-MM-ddTHH:mm'">
+        {{ msg.createdAt | date: 'shortTime' }}
+      </time>
+      @if (msg.content) {
+        <button
+          type="button"
+          class="icon-button icon-button--ghost"
+          [attr.aria-label]="copied() ? 'Copied' : 'Copy response'"
+          [title]="copied() ? 'Copied' : 'Copy response'"
+          (click)="copy(msg.content)"
+        >
+          <span class="icon icon--copy" aria-hidden="true"></span>
+        </button>
+      }
+    </div>
+  }
+}

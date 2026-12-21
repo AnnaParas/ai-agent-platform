@@ -1,0 +1,10 @@
+@if (store.streamingText(); as text) {
+  <span class="text">{{ text }}</span><span class="cursor" aria-hidden="true"></span>
+} @else {
+  <span class="typing">
+    <span class="visually-hidden">The assistant is typing</span>
+    <span class="typing__dot" aria-hidden="true"></span>
+    <span class="typing__dot" aria-hidden="true"></span>
+    <span class="typing__dot" aria-hidden="true"></span>
+  </span>
+}

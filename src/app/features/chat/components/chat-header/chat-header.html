@@ -1,0 +1,19 @@
+<div class="identity">
+  <div class="identity__row">
+    <h1 class="identity__title">Enterprise AI Assistant</h1>
+    <span class="status" [class.status--busy]="isStreaming()">
+      <span class="status__dot" aria-hidden="true"></span>
+      {{ isStreaming() ? 'Generating…' : 'Online' }}
+    </span>
+  </div>
+  <p class="identity__subtitle">Your intelligent enterprise assistant</p>
+</div>
+
+<a
+  class="icon-button"
+  routerLink="/skills"
+  aria-label="Configure agent skills"
+  title="Configure agent skills"
+>
+  <span class="icon icon--20 icon--settings" aria-hidden="true"></span>
+</a>

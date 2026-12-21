@@ -1,5 +1,9 @@
-import { ChangeDetectionStrategy, Component, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+
+import type { Conversation } from '../../core/models/chat.models';
+
+export type ConversationLink = Pick<Conversation, 'id' | 'title'>;
 
 /**
  * Persistent workspace navigation. Presentational: it renders links and emits
@@ -13,6 +17,10 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Sidebar {
+  readonly conversations = input<readonly ConversationLink[]>([]);
+  readonly activeConversationId = input<string | null>(null);
+
   readonly newConversation = output();
+  readonly conversationSelected = output<string>();
   readonly navigated = output();
 }

@@ -2,7 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import type { ComponentFixture } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 
+import { FakeChatApi } from '../testing/fake-chat-api';
 import { App } from './app';
+import { ChatApi } from './core/api/chat-api';
 import { routes } from './app.routes';
 
 function stubMatchMedia(): void {
@@ -21,7 +23,7 @@ describe('App shell', () => {
     stubMatchMedia();
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter(routes)],
+      providers: [provideRouter(routes), { provide: ChatApi, useClass: FakeChatApi }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(App);

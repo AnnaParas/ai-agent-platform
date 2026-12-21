@@ -13,6 +13,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 
+import { ChatStore } from './features/chat/store/chat.store';
 import { Sidebar } from './layout/sidebar/sidebar';
 
 /** Matches the breakpoint in app.scss where the sidebar becomes a drawer. */
@@ -29,6 +30,7 @@ const DRAWER_MEDIA_QUERY = '(max-width: 899px)';
   },
 })
 export class App {
+  protected readonly chatStore = inject(ChatStore);
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
 
@@ -92,9 +94,23 @@ export class App {
   }
 
   protected startNewConversation(): void {
-    // Conversation state arrives with the chat store; for now this returns to chat.
-    void this.router.navigateByUrl('/');
+    this.chatStore.startNewConversation();
+    void this.showChat();
+  }
+
+  protected openConversation(conversationId: string): void {
+    this.chatStore.openConversation(conversationId);
+    void this.showChat();
+  }
+
+  private async showChat(): Promise<void> {
     this.closeMenu({ restoreFocus: false });
+    // The chat page is lazy-loaded, so wait for the navigation before focusing
+    // the prompt; keyboard users can then type straight away.
+    await this.router.navigateByUrl('/');
+    afterNextRender(() => document.getElementById('chat-prompt')?.focus(), {
+      injector: this.injector,
+    });
   }
 
   /**

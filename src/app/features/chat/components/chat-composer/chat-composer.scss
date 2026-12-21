@@ -1,0 +1,55 @@
+@use 'typography' as type;
+
+.composer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-16) var(--space-16) var(--space-12);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-16);
+  background: var(--color-canvas-surface);
+  box-shadow: 0 4px 16px 0 rgb(23 32 51 / 7%);
+
+  &:focus-within {
+    border-color: var(--color-action-tint-text);
+  }
+
+  &__input {
+    @include type.reading-body;
+    width: 100%;
+    min-height: 24px;
+    max-height: 200px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    resize: none;
+    field-sizing: content;
+
+    &::placeholder {
+      color: var(--color-text-secondary);
+    }
+
+    // The whole composer shows the focus state instead.
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-8);
+  }
+
+  &__hint {
+    @include type.caption;
+    color: var(--color-text-secondary);
+  }
+}
+
+@media (max-width: 599px) {
+  .composer__hint {
+    visibility: hidden;
+  }
+}

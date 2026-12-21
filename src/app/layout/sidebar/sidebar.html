@@ -17,7 +17,28 @@
 <nav class="sidebar__nav" aria-label="Workspace">
   <section class="recent" aria-labelledby="recent-heading">
     <h2 id="recent-heading" class="recent__heading">Recent Conversations</h2>
-    <p class="recent__empty">No conversations yet</p>
+    @if (conversations().length > 0) {
+      <ul class="recent__list">
+        @for (conversation of conversations(); track conversation.id) {
+          @let isCurrent = conversation.id === activeConversationId();
+          <li>
+            <button
+              type="button"
+              class="conversation"
+              [class.conversation--current]="isCurrent"
+              [attr.aria-current]="isCurrent ? 'true' : null"
+              [title]="conversation.title"
+              (click)="conversationSelected.emit(conversation.id)"
+            >
+              <span class="icon icon--chat" aria-hidden="true"></span>
+              <span class="conversation__title">{{ conversation.title }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="recent__empty">No conversations yet</p>
+    }
   </section>
 
   <hr class="divider" />

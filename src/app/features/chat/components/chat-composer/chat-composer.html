@@ -1,0 +1,28 @@
+<form class="composer" (submit)="onSubmit($event)">
+  <label for="chat-prompt" class="visually-hidden">Message the assistant</label>
+  <textarea
+    id="chat-prompt"
+    class="composer__input"
+    rows="1"
+    placeholder="Ask your AI assistant anything..."
+    aria-describedby="chat-prompt-hint"
+    [attr.maxlength]="maxLength"
+    [formControl]="prompt"
+    (keydown)="onKeydown($event)"
+  ></textarea>
+
+  <div class="composer__actions">
+    <p id="chat-prompt-hint" class="composer__hint">
+      Press Enter to send, Shift + Enter for a new line
+    </p>
+    <button
+      type="submit"
+      class="button"
+      [class.button--primary]="!isStreaming()"
+      [class.button--secondary]="isStreaming()"
+      [attr.aria-disabled]="!isStreaming() && !canSend()"
+    >
+      {{ isStreaming() ? 'Stop' : 'Send' }}
+    </button>
+  </div>
+</form>

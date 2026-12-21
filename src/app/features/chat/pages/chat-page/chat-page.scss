@@ -1,0 +1,50 @@
+@use 'typography' as type;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--color-canvas-background);
+}
+
+.column {
+  width: 100%;
+  max-width: 824px;
+  margin-inline: auto;
+}
+
+.conversation {
+  flex: 1;
+  min-height: 0;
+  padding: var(--space-32) var(--space-32) var(--space-16);
+  overflow-y: auto;
+}
+
+.composer-region {
+  padding: 0 var(--space-32) var(--space-20);
+
+  .column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+  }
+}
+
+.disclaimer {
+  @include type.caption;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 599px) {
+  .conversation {
+    padding: var(--space-20) var(--space-16) var(--space-12);
+  }
+
+  .composer-region {
+    padding: 0 var(--space-16) var(--space-12);
+  }
+}

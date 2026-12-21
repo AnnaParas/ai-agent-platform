@@ -4,7 +4,10 @@
   <app-sidebar
     id="app-sidebar"
     class="shell__sidebar"
+    [conversations]="chatStore.recentConversations()"
+    [activeConversationId]="chatStore.activeConversationId()"
     (newConversation)="startNewConversation()"
+    (conversationSelected)="openConversation($event)"
     (navigated)="closeMenu({ restoreFocus: false })"
   />
 

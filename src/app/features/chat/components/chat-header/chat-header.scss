@@ -1,0 +1,72 @@
+@use 'typography' as type;
+
+:host {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-height: 84px;
+  padding: var(--space-16) var(--space-32);
+  background: var(--color-canvas-surface);
+  border-bottom: 1px solid var(--color-border-default);
+}
+
+.identity {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4) var(--space-12);
+  }
+
+  &__title {
+    @include type.product-heading;
+  }
+
+  &__subtitle {
+    @include type.caption;
+    color: var(--color-text-secondary);
+  }
+}
+
+.status {
+  @include type.small-label;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--color-status-success-text);
+
+  &__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-full);
+    background: var(--color-status-success);
+  }
+
+  &--busy {
+    color: var(--color-status-warning-text);
+
+    .status__dot {
+      background: var(--color-status-warning-text);
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (max-width: 599px) {
+  :host {
+    padding: var(--space-12) var(--space-16);
+    min-height: auto;
+  }
+}

@@ -1,0 +1,72 @@
+@use 'typography' as type;
+
+// Buttons from the Figma "Controls" library.
+.button {
+  @include type.label;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  min-height: 40px;
+  padding: var(--space-8) var(--space-12);
+  border: 1px solid transparent;
+  border-radius: var(--radius-8);
+  transition:
+    background-color var(--motion-duration-fast) var(--motion-easing),
+    border-color var(--motion-duration-fast) var(--motion-easing);
+
+  &--primary {
+    background: var(--color-action-primary);
+    color: var(--color-action-on-primary);
+
+    &:hover:not([aria-disabled='true']) {
+      background: var(--color-action-primary-hover);
+    }
+  }
+
+  &--secondary {
+    border-color: var(--color-border-control);
+    background: var(--color-canvas-surface);
+    color: var(--color-text-primary);
+
+    &:hover:not([aria-disabled='true']) {
+      background: var(--color-canvas-subtle);
+    }
+  }
+
+  // aria-disabled keeps the button focusable, so focus is not lost when it
+  // becomes unavailable; click handlers must check the state themselves.
+  &[aria-disabled='true'] {
+    border-color: var(--color-border-default);
+    background: var(--color-canvas-disabled);
+    color: var(--color-text-secondary);
+    cursor: not-allowed;
+  }
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-8);
+  background: var(--color-canvas-surface);
+  color: var(--color-text-primary);
+  transition: background-color var(--motion-duration-fast) var(--motion-easing);
+
+  &:hover {
+    background: var(--color-canvas-subtle);
+  }
+
+  &--ghost {
+    border-color: transparent;
+    background: transparent;
+    color: var(--color-text-secondary);
+
+    &:hover {
+      color: var(--color-text-primary);
+    }
+  }
+}
