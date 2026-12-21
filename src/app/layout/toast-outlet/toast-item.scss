@@ -1,0 +1,100 @@
+@use 'typography' as type;
+
+:host {
+  display: flex;
+  gap: var(--space-8);
+  align-items: flex-start;
+  padding: var(--space-12);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-12);
+  background: var(--color-action-tint);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 45%);
+  color: var(--color-text-primary);
+  pointer-events: auto;
+  animation: toast-in var(--motion-duration-base) var(--motion-easing);
+
+  --accent: var(--color-action-tint-text);
+
+  &.toast--success {
+    background: var(--color-status-success-surface);
+    --accent: var(--color-status-success-text);
+  }
+
+  &.toast--warning {
+    background: var(--color-status-warning-surface);
+    --accent: var(--color-status-warning-text);
+  }
+
+  &.toast--error {
+    background: var(--color-status-error-surface);
+    --accent: var(--color-status-error-text);
+    color: var(--color-status-error-text);
+  }
+
+  .toast__icon {
+    color: var(--accent);
+  }
+
+  .toast__copy {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .toast__title {
+    @include type.small-label;
+    margin: 0;
+    color: var(--accent);
+  }
+
+  .toast__message {
+    @include type.caption;
+    margin: 0;
+  }
+
+  .toast__action {
+    @include type.small-label;
+    align-self: flex-start;
+    margin-top: var(--space-4);
+    padding: var(--space-4) var(--space-8);
+    border: 1px solid currentColor;
+    border-radius: var(--radius-8);
+    background: transparent;
+    color: var(--accent);
+    cursor: pointer;
+
+    &:hover {
+      background: rgb(255 255 255 / 6%);
+    }
+  }
+
+  // 16px icon in a 24px target (WCAG 2.5.8), pulled back into the 16px slot.
+  .toast__close {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    margin: -4px -4px 0 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-8);
+    background: transparent;
+    color: var(--accent);
+    cursor: pointer;
+
+    &:hover {
+      background: rgb(255 255 255 / 6%);
+    }
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}

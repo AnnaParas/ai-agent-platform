@@ -37,6 +37,7 @@ describe('skill models', () => {
       ...draft,
       id: 'skill-1',
       enabled: true,
+      version: 1,
       createdAt: 0,
       updatedAt: 0,
     };

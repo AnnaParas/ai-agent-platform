@@ -2,12 +2,17 @@ import { TestBed } from '@angular/core/testing';
 
 import type { ChatMessage } from '../../../../core/models/chat.models';
 import { ChatApi } from '../../../../core/api/chat-api';
+import { SkillsApi } from '../../../../core/api/skills-api';
 import { FakeChatApi } from '../../../../../testing/fake-chat-api';
+import { FakeSkillsApi } from '../../../../../testing/fake-skills-api';
 import { ChatMessageView } from './chat-message';
 
 async function render(message: ChatMessage): Promise<HTMLElement> {
   TestBed.configureTestingModule({
-    providers: [{ provide: ChatApi, useClass: FakeChatApi }],
+    providers: [
+      { provide: ChatApi, useClass: FakeChatApi },
+      { provide: SkillsApi, useValue: new FakeSkillsApi([]) },
+    ],
   });
   const fixture = TestBed.createComponent(ChatMessageView);
   fixture.componentRef.setInput('message', message);

@@ -2,7 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import type { ComponentFixture } from '@angular/core/testing';
 
 import { ChatApi } from '../../../../core/api/chat-api';
+import { SkillsApi } from '../../../../core/api/skills-api';
 import { FakeChatApi } from '../../../../../testing/fake-chat-api';
+import { FakeSkillsApi } from '../../../../../testing/fake-skills-api';
 import { ChatStore, STREAM_ERROR_MESSAGE } from '../../store/chat.store';
 import { ANNOUNCE_DELAY_MS, ChatAnnouncer } from './chat-announcer';
 
@@ -13,7 +15,12 @@ describe('ChatAnnouncer', () => {
 
   beforeEach(async () => {
     api = new FakeChatApi();
-    TestBed.configureTestingModule({ providers: [{ provide: ChatApi, useValue: api }] });
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: ChatApi, useValue: api },
+        { provide: SkillsApi, useValue: new FakeSkillsApi([]) },
+      ],
+    });
     store = TestBed.inject(ChatStore);
     fixture = TestBed.createComponent(ChatAnnouncer);
     await settle();

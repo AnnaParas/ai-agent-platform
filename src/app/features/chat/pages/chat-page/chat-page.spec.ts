@@ -3,7 +3,9 @@ import type { ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { ChatApi } from '../../../../core/api/chat-api';
+import { SkillsApi } from '../../../../core/api/skills-api';
 import { FakeChatApi } from '../../../../../testing/fake-chat-api';
+import { FakeSkillsApi } from '../../../../../testing/fake-skills-api';
 import { ChatPage } from './chat-page';
 
 describe('ChatPage', () => {
@@ -14,7 +16,11 @@ describe('ChatPage', () => {
   beforeEach(async () => {
     api = new FakeChatApi();
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: ChatApi, useValue: api }],
+      providers: [
+        provideRouter([]),
+        { provide: ChatApi, useValue: api },
+        { provide: SkillsApi, useValue: new FakeSkillsApi([]) },
+      ],
     });
     fixture = TestBed.createComponent(ChatPage);
     element = fixture.nativeElement as HTMLElement;

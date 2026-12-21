@@ -1,0 +1,32 @@
+@use 'typography' as type;
+
+// Bottom-right on desktop, full width above the composer area on phones.
+:host {
+  position: fixed;
+  right: var(--space-24);
+  bottom: var(--space-24);
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  width: min(360px, calc(100vw - 2 * var(--space-16)));
+  pointer-events: none;
+
+  @media (max-width: 899px) {
+    right: var(--space-16);
+    bottom: var(--space-16);
+  }
+}
+
+.toasts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.toasts > li {
+  pointer-events: auto;
+}

@@ -15,13 +15,14 @@ import { filter } from 'rxjs';
 
 import { ChatStore } from './features/chat/store/chat.store';
 import { Sidebar } from './layout/sidebar/sidebar';
+import { ToastOutlet } from './layout/toast-outlet/toast-outlet';
 
 /** Matches the breakpoint in app.scss where the sidebar becomes a drawer. */
 const DRAWER_MEDIA_QUERY = '(max-width: 899px)';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, Sidebar],
+  imports: [RouterOutlet, Sidebar, ToastOutlet],
   templateUrl: './app.html',
   styleUrl: './app.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -5,6 +5,7 @@ import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { EMPTY, Subject, catchError, exhaustMap, filter, map, pipe, takeUntil, tap } from 'rxjs';
 
 import { ChatApi } from '../../../core/api/chat-api';
+import { SkillsStore } from '../../skills/store/skills.store';
 import type {
   ChatMessage,
   ChatRequest,
@@ -83,7 +84,7 @@ export const ChatStore = signalStore(
     messages: computed(() => store.activeConversation()?.messages ?? NO_MESSAGES),
   })),
 
-  withMethods((store, api = inject(ChatApi)) => {
+  withMethods((store, api = inject(ChatApi), skills = inject(SkillsStore)) => {
     const cancel$ = new Subject<void>();
 
     /** Adds the prompt and an empty streaming reply, and returns the API request. */
@@ -134,8 +135,8 @@ export const ChatStore = signalStore(
         streamingText: '',
       });
 
-      // Enabled skills are attached once the skills store exists.
-      return { conversationId, responseId: reply.id, prompt, skillIds: [] };
+      // The skills enabled at the moment of sending shape this reply.
+      return { conversationId, responseId: reply.id, prompt, skillIds: skills.enabledSkillIds() };
     }
 
     /** Writes the streamed text into the reply with its final status. */

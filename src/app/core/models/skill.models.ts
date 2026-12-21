@@ -34,6 +34,12 @@ export interface AgentSkill {
   readonly instructions: readonly string[];
   readonly settings: SkillSettings;
   readonly enabled: boolean;
+  /**
+   * Incremented by the server on every write. Sent back with updates so the
+   * server can reject a change based on an outdated copy (optimistic
+   * concurrency, like an HTTP ETag).
+   */
+  readonly version: number;
   readonly createdAt: number;
   readonly updatedAt: number;
 }
@@ -43,6 +49,9 @@ export type SkillDraft = Pick<
   AgentSkill,
   'name' | 'description' | 'category' | 'icon' | 'instructions' | 'settings'
 >;
+
+/** A partial update: any draft field, plus the enabled switch. */
+export type SkillChanges = Partial<SkillDraft & Pick<AgentSkill, 'enabled'>>;
 
 /** Validation limits shared by the form and the mock API. */
 export const SKILL_LIMITS = {

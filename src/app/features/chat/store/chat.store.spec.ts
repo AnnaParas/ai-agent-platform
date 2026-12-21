@@ -1,9 +1,12 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ChatApi } from '../../../core/api/chat-api';
+import { SkillsApi } from '../../../core/api/skills-api';
 import type { AssistantMessage } from '../../../core/models/chat.models';
 import { isAssistantMessage } from '../../../core/models/chat.models';
 import { FakeChatApi } from '../../../../testing/fake-chat-api';
+import { FakeSkillsApi } from '../../../../testing/fake-skills-api';
+import { makeSkill } from '../../../../testing/skill-fixtures';
 import { ChatStore, STREAM_ERROR_MESSAGE, STREAM_INTERRUPTED_MESSAGE } from './chat.store';
 
 describe('ChatStore', () => {
@@ -13,7 +16,16 @@ describe('ChatStore', () => {
   beforeEach(() => {
     api = new FakeChatApi();
     TestBed.configureTestingModule({
-      providers: [{ provide: ChatApi, useValue: api }],
+      providers: [
+        { provide: ChatApi, useValue: api },
+        {
+          provide: SkillsApi,
+          useValue: new FakeSkillsApi([
+            makeSkill({ id: 'skill-on', enabled: true }),
+            makeSkill({ id: 'skill-off', enabled: false }),
+          ]),
+        },
+      ],
     });
     store = TestBed.inject(ChatStore);
   });
@@ -47,6 +59,12 @@ describe('ChatStore', () => {
         responseId: reply?.id,
         prompt: 'Summarise Q3 risks',
       });
+    });
+
+    it('sends the ids of the enabled skills with the prompt', () => {
+      store.sendPrompt('Hello');
+
+      expect(api.lastRequest.skillIds).toEqual(['skill-on']);
     });
 
     it('truncates long prompts in the conversation title', () => {

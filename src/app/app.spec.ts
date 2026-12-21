@@ -3,8 +3,10 @@ import type { ComponentFixture } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 
 import { FakeChatApi } from '../testing/fake-chat-api';
+import { FakeSkillsApi } from '../testing/fake-skills-api';
 import { App } from './app';
 import { ChatApi } from './core/api/chat-api';
+import { SkillsApi } from './core/api/skills-api';
 import { routes } from './app.routes';
 
 describe('App shell', () => {
@@ -14,7 +16,11 @@ describe('App shell', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter(routes), { provide: ChatApi, useClass: FakeChatApi }],
+      providers: [
+        provideRouter(routes),
+        { provide: ChatApi, useClass: FakeChatApi },
+        { provide: SkillsApi, useValue: new FakeSkillsApi([]) },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(App);

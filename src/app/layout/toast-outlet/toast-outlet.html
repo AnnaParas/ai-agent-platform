@@ -1,0 +1,22 @@
+<ol class="toasts" aria-live="assertive" aria-relevant="additions text">
+  @for (toast of errors(); track toast.id) {
+    <li>
+      <app-toast-item
+        [toast]="toast"
+        (actionSelected)="store.runAction(toast.id)"
+        (dismissed)="store.dismiss(toast.id)"
+      />
+    </li>
+  }
+</ol>
+<ol class="toasts" aria-live="polite" aria-relevant="additions text">
+  @for (toast of notices(); track toast.id) {
+    <li>
+      <app-toast-item
+        [toast]="toast"
+        (actionSelected)="store.runAction(toast.id)"
+        (dismissed)="store.dismiss(toast.id)"
+      />
+    </li>
+  }
+</ol>
